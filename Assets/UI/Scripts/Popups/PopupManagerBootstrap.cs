@@ -6,8 +6,12 @@ public class PopupManagerBootstrap : MonoBehaviour
 {
     [SerializeField] private PanelSettings panelSettings;
     [SerializeField] private StyleSheet popupStyleSheet;
-
+    [SerializeField] private StyleSheetLibrary styleSheetLibrary;
 
     private void Awake()
-        => PopupManager.Initialize(panelSettings, popupStyleSheet);
+        => PopupManager.Initialize(
+            panelSettings,
+            popupStyleSheet,
+            styleSheetLibrary
+        );
 }

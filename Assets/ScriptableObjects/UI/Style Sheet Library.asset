@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83208dca66a042845ae5bf6445f91133, type: 3}
+  m_Name: Style Sheet Library
+  m_EditorClassIdentifier: Assembly-CSharp::StyleSheetLibrary
+  styleSheets:
+  - {fileID: 7433441132597879392, guid: 13481dc8bedf24c48ac27e1234e42f2f, type: 3}
+  - {fileID: 7433441132597879392, guid: cdfc27a35bb3bc249bfe3604ac402105, type: 3}
+  - {fileID: 7433441132597879392, guid: 0aa04d25cff3ec5499915f2c0c001197, type: 3}
+  - {fileID: 7433441132597879392, guid: 0db211e1a4be8384cb26dabd43d28593, type: 3}
+  - {fileID: 7433441132597879392, guid: 74960458a7a1cbe438413f8111471ebd, type: 3}
+  - {fileID: 7433441132597879392, guid: fe8cfc1540cce004ca3d05fbbc5004fd, type: 3}
+  - {fileID: 7433441132597879392, guid: 9e71dac8df6b724439dc0dde26c1e429, type: 3}

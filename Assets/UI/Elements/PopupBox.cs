@@ -64,6 +64,8 @@ public partial class PopupBox : VisualElement
                 PopupButton buttonDefinition = definition;
                 Button button = new() { text = buttonDefinition.Text ?? string.Empty };
                 button.AddToClassList("popup-box__button");
+                button.style.visibility = buttonDefinition.ShouldDisplay
+                    ? Visibility.Visible : Visibility.Hidden;
                 button.clicked += () =>
                 {
                     buttonDefinition.OnClick?.Invoke();

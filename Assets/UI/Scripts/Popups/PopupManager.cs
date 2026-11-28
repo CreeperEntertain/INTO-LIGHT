@@ -10,7 +10,7 @@ public static class PopupManager
     private static readonly Dictionary<string, ComplexPopupBox> complexPopups = new();
 
     private static PanelSettings panelSettings;
-    private static StyleSheet popupStyleSheet;
+    private static StyleSheetLibrary styleSheetLibrary;
 
     private static GameObject host;
     private static UIDocument document;
@@ -26,7 +26,7 @@ public static class PopupManager
         complexPopups.Clear();
 
         panelSettings = null;
-        popupStyleSheet = null;
+        styleSheetLibrary = null;
 
         host = null;
         document = null;
@@ -34,7 +34,7 @@ public static class PopupManager
     }
 
 
-    public static void Initialize(PanelSettings settings, StyleSheet styleSheet)
+    public static void Initialize(PanelSettings settings, StyleSheet styleSheet, StyleSheetLibrary library)
     {
         if (settings == null || styleSheet == null)
         {
@@ -47,7 +47,7 @@ public static class PopupManager
         popups.Clear();
         complexPopups.Clear();
         panelSettings = settings;
-        popupStyleSheet = styleSheet;
+        styleSheetLibrary = library;
         CreateHost();
     }
 
@@ -61,18 +61,32 @@ public static class PopupManager
         document.sortingOrder = SortingOrder;
 
         root = document.rootVisualElement;
-        root.styleSheets.Add(popupStyleSheet);
+        if (styleSheetLibrary != null)
+            styleSheetLibrary.ApplyTo(root);
+        if (root.panel != null)
+            AddDropdownStyles(root.panel.visualTree);
+        else
+            root.RegisterCallback<AttachToPanelEvent>(OnRootAttached);
+    }
+
+    private static void OnRootAttached(AttachToPanelEvent evt)
+    {
+        if (evt.currentTarget is VisualElement attachedRoot)
+            attachedRoot.UnregisterCallback<AttachToPanelEvent>(OnRootAttached);
+        if (evt.destinationPanel != null)
+            AddDropdownStyles(evt.destinationPanel.visualTree);
+    }
+
+    private static void AddDropdownStyles(VisualElement panelRoot)
+    {
+        if (styleSheetLibrary != null)
+            styleSheetLibrary.ApplyTo(panelRoot);
     }
 
     private static bool EnsureInitialized()
     {
         if (IsInitialized)
             return true;
-        if (panelSettings == null || popupStyleSheet == null)
-        {
-            Debug.LogError("PopupManager has not been initialized. Check PopupManagerBootstrap on the Player prefab.");
-            return false;
-        }
         if (host != null)
             Object.Destroy(host);
 
