@@ -82,6 +82,8 @@ public partial class ComplexPopupBox : VisualElement
                 continue;
             Button button = new() { text = definition.Text ?? string.Empty };
             button.AddToClassList("popup-box__button");
+            button.style.visibility = definition.ShouldDisplay
+                ? Visibility.Visible : Visibility.Hidden;
             button.clicked += () =>
             {
                 definition.OnClick?.Invoke();
