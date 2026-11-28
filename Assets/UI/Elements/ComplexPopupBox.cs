@@ -23,7 +23,7 @@ public partial class ComplexPopupBox : VisualElement
         hierarchy.Add(popupPanel);
 
         titleLabel = new();
-        titleLabel.AddToClassList("popup-box__panel");
+        titleLabel.AddToClassList("popup-box__title");
         popupPanel.Add(titleLabel);
 
         scrollView = new(ScrollViewMode.Vertical);
