@@ -1,7 +1,10 @@
 .dropdown-selector {
     font-size: 20px;
-    color: white;
+}
+
+.dropdown-selector .unity-base-popup-field__input {
     background-color: rgba(255, 255, 255, 0.02);
+    color: white;
     border-width: 0;
     border-radius: 0;
 }
@@ -12,46 +15,67 @@
 }
 
 .dropdown-selector .unity-base-popup-field__arrow {
-    background-color: transparent;
     -unity-background-image-tint-color: white;
 }
 
-.dropdown-selector:hover,
-.dropdown-selector:focus,
-.dropdown-selector:checked {
+.dropdown-selector:hover .unity-base-popup-field__input,
+.dropdown-selector:focus .unity-base-popup-field__input,
+.dropdown-selector:active .unity-base-popup-field__input {
     background-color: white;
     color: black;
 }
 
 .dropdown-selector:hover .unity-base-popup-field__text,
 .dropdown-selector:focus .unity-base-popup-field__text,
-.dropdown-selector:checked .unity-base-popup-field__text {
+.dropdown-selector:active .unity-base-popup-field__text {
     color: black;
 }
 
 .dropdown-selector:hover .unity-base-popup-field__arrow,
 .dropdown-selector:focus .unity-base-popup-field__arrow,
-.dropdown-selector:checked .unity-base-popup-field__arrow {
+.dropdown-selector:active .unity-base-popup-field__arrow {
     -unity-background-image-tint-color: black;
 }
 
-.unity-base-dropdown__container {
+.unity-base-dropdown {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* Actual visible dropdown container */
+.unity-base-dropdown__container-outer {
     background-color: black;
     border-width: 0;
 }
 
-.unity-base-dropdown__container .unity-collection-view__item {
+.unity-base-dropdown__container-inner {
+    background-color: black;
+}
+
+.unity-base-dropdown__item {
     background-color: black;
     color: white;
     font-size: 20px;
 }
 
-.unity-base-dropdown__container .unity-collection-view__item:hover {
+.unity-base-dropdown__item:checked {
+    background-color: black;
+    color: white;
+}
+
+.unity-base-dropdown__label {
+    color: white;
+    font-size: 20px;
+}
+
+.unity-base-dropdown__item:hover {
     background-color: rgba(255, 255, 255, 0.02);
     color: white;
 }
 
-.unity-base-dropdown__container .unity-collection-view__item--selected {
-    background-color: rgba(255, 255, 255, 0.02);
+.unity-base-dropdown__item:hover .unity-base-dropdown__label {
     color: white;
+}
+
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: white;
 }
