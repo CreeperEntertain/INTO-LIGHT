@@ -11,7 +11,7 @@ public static class PopupManager
 
     private static PanelSettings panelSettings;
     private static StyleSheet popupStyleSheet;
-    private static StyleSheet dropdownSelectorStyleSheet;
+    private static StyleSheetLibrary styleSheetLibrary;
 
     private static GameObject host;
     private static UIDocument document;
@@ -28,7 +28,7 @@ public static class PopupManager
 
         panelSettings = null;
         popupStyleSheet = null;
-        dropdownSelectorStyleSheet = null;
+        styleSheetLibrary = null;
 
         host = null;
         document = null;
@@ -36,7 +36,7 @@ public static class PopupManager
     }
 
 
-    public static void Initialize(PanelSettings settings, StyleSheet styleSheet, StyleSheet dropdownStyleSheet)
+    public static void Initialize(PanelSettings settings, StyleSheet styleSheet, StyleSheetLibrary library)
     {
         if (settings == null || styleSheet == null)
         {
@@ -50,7 +50,7 @@ public static class PopupManager
         complexPopups.Clear();
         panelSettings = settings;
         popupStyleSheet = styleSheet;
-        dropdownSelectorStyleSheet = dropdownStyleSheet;
+        styleSheetLibrary = library;
         CreateHost();
     }
 
@@ -65,6 +65,8 @@ public static class PopupManager
 
         root = document.rootVisualElement;
         root.styleSheets.Add(popupStyleSheet);
+        if (styleSheetLibrary != null)
+            styleSheetLibrary.ApplyTo(root);
         if (root.panel != null)
             AddDropdownStyles(root.panel.visualTree);
         else
@@ -81,8 +83,8 @@ public static class PopupManager
 
     private static void AddDropdownStyles(VisualElement panelRoot)
     {
-        if (dropdownSelectorStyleSheet != null)
-            panelRoot.styleSheets.Add(dropdownSelectorStyleSheet);
+        if (styleSheetLibrary != null)
+            styleSheetLibrary.ApplyTo(panelRoot);
     }
 
     private static bool EnsureInitialized()
