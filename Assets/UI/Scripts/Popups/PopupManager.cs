@@ -10,7 +10,6 @@ public static class PopupManager
     private static readonly Dictionary<string, ComplexPopupBox> complexPopups = new();
 
     private static PanelSettings panelSettings;
-    private static StyleSheet popupStyleSheet;
     private static StyleSheetLibrary styleSheetLibrary;
 
     private static GameObject host;
@@ -27,7 +26,6 @@ public static class PopupManager
         complexPopups.Clear();
 
         panelSettings = null;
-        popupStyleSheet = null;
         styleSheetLibrary = null;
 
         host = null;
@@ -49,7 +47,6 @@ public static class PopupManager
         popups.Clear();
         complexPopups.Clear();
         panelSettings = settings;
-        popupStyleSheet = styleSheet;
         styleSheetLibrary = library;
         CreateHost();
     }
@@ -64,7 +61,6 @@ public static class PopupManager
         document.sortingOrder = SortingOrder;
 
         root = document.rootVisualElement;
-        root.styleSheets.Add(popupStyleSheet);
         if (styleSheetLibrary != null)
             styleSheetLibrary.ApplyTo(root);
         if (root.panel != null)
@@ -91,11 +87,6 @@ public static class PopupManager
     {
         if (IsInitialized)
             return true;
-        if (panelSettings == null || popupStyleSheet == null)
-        {
-            Debug.LogError("PopupManager has not been initialized. Check PopupManagerBootstrap on the Player prefab.");
-            return false;
-        }
         if (host != null)
             Object.Destroy(host);
 
