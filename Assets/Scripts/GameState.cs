@@ -6,20 +6,20 @@ public static class GameState
     public static event Action<bool> PauseStateChanged;
 
 
-    private static bool mainMenuActive = false;
+    private static bool isMainMenuActive = false;
     private static bool isPaused = false;
 
 
-    public static bool MainMenuActive => mainMenuActive;
+    public static bool IsMainMenuActive => isMainMenuActive;
     public static bool IsPaused => isPaused;
 
 
     public static void SetMainMenuActive(bool newState)
     {
-        if (mainMenuActive == newState)
+        if (isMainMenuActive == newState)
             return;
-        mainMenuActive = newState;
-        MainMenuActiveStateChanged?.Invoke(mainMenuActive);
+        isMainMenuActive = newState;
+        MainMenuActiveStateChanged?.Invoke(isMainMenuActive);
     }
     public static void SetPaused(bool newState)
     {
@@ -32,5 +32,5 @@ public static class GameState
 
 
     public static bool IsAnyUiOpen
-        => IsPaused || MainMenuActive;
+        => IsPaused || IsMainMenuActive;
 }
