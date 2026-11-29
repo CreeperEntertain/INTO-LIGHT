@@ -1,7 +1,12 @@
 
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.Layouts;
 using UnityEngine.UIElements;
 
 public static class KeybindPopupController
@@ -22,6 +27,55 @@ public static class KeybindPopupController
     {
         "Keyboard", "Mouse", "Gamepad", "Motion"
     };
+
+
+    private enum ControlOptionKind
+    {
+        Button,
+        Vector2,
+        Vector3
+    }
+
+    private sealed class ControlOption
+    {
+        public string Label { get; }
+        public string BindingPath { get; }
+
+        public ControlOption(string label, string bindingPath)
+        {
+            Label = label;
+            BindingPath = bindingPath;
+        }
+    }
+
+    private sealed class ControlField
+    {
+        public string MemberName { get; }
+        public DropdownSelector Selector { get; }
+        public List<ControlOption> Options { get; }
+
+        public ControlField(string memberName, DropdownSelector selector, List<ControlOption> options)
+        {
+            MemberName = memberName;
+            Selector = selector;
+            Options = options;
+        }
+    }
+
+    private sealed class ControlFieldDefinition
+    {
+        public string Label { get; }
+        public string MemberName { get; }
+        public ControlOptionKind Kind { get; }
+
+        public ControlFieldDefinition(string label, string memberName, ControlOptionKind kind)
+        {
+            Label = label;
+            MemberName = memberName;
+            Kind = kind;
+        }
+    }
+
 
     public static void Show(
         PlayerInput keybinds,
@@ -65,14 +119,21 @@ public static class KeybindPopupController
 
         TemplateContainer row = rowAsset.CloneTree();
         DropdownSelector selector = row.Q<DropdownSelector>("BindingSelector");
+        VisualElement controlFieldsContainer = row.Q<VisualElement>("ControlFields");
         Button recordButton = row.Q<Button>("RecordButton");
-        if (selector == null || recordButton == null)
+        if (selector == null || controlFieldsContainer == null || recordButton == null)
         {
-            Debug.LogError("Keybind popup row needs BindingSelector and RecordButton.");
+            Debug.LogError("Keybind popup row needs BindingSelector, ControlFields and RecordButton.");
             return;
         }
 
+        List<ControlField> controlFields = new();
         selector.SetOptions(options, GetCurrentType(entry));
+        RefreshControlFields(controlFieldsContainer, controlFields, selector.value, entry, true);
+        selector.RegisterValueChangedCallback(evt =>
+        {
+            RefreshControlFields(controlFieldsContainer, controlFields, evt.newValue, entry, false);
+        });
         rows.Add(row);
         string popupId = $"keybind-{Normalize(inputName)}-{bindingIndex}";
         PopupManager.ShowComplex(
@@ -80,7 +141,7 @@ public static class KeybindPopupController
             new PopupButton("Confirm", () =>
             {
                 string selectedType = selector.value;
-                if (!string.IsNullOrWhiteSpace(selectedType) && ApplyDeviceType(keybinds, inputName, bindingIndex, selectedType))
+                if (!string.IsNullOrWhiteSpace(selectedType) && ApplySelectedControls(keybinds, inputName, bindingIndex, selectedType, controlFields))
                 {
                     keybinds.RebuildActions();
                     onApplied?.Invoke();
@@ -88,6 +149,380 @@ public static class KeybindPopupController
             }, () => false),
             new PopupButton("Cancel", null)
         );
+    }
+
+    private static void RefreshControlFields(VisualElement container, List<ControlField> fields, string deviceType, object entry, bool preserveCurrentSelection)
+    {
+        fields.Clear();
+        container.Clear();
+        List<ControlFieldDefinition> definitions = GetControlFieldDefinitions(entry, deviceType);
+        container.style.display = definitions.Count > 0
+            ? DisplayStyle.Flex : DisplayStyle.None;
+        if (definitions.Count == 0)
+            return;
+
+        container.style.flexDirection = FlexDirection.Row;
+        container.style.flexWrap = Wrap.NoWrap;
+        foreach (ControlFieldDefinition definition in definitions)
+        {
+            List<ControlOption> options = GetAvailableControlOptions(deviceType, definition.Kind);
+            options.Insert(0, new ControlOption("#", string.Empty));
+
+            VisualElement field = new();
+            field.style.flexDirection = FlexDirection.Column;
+            field.style.flexGrow = 1;
+            field.style.flexShrink = 1;
+            field.style.minWidth = 0;
+            if (fields.Count > 0)
+                field.style.marginLeft = 8;
+
+            Label label = new(definition.Label);
+            label.style.color = Color.white;
+            label.style.fontSize = 16;
+            label.style.marginBottom = 4;
+            label.style.alignSelf = Align.FlexStart;
+
+            DropdownSelector dropdown = new();
+            dropdown.style.flexGrow = 1;
+            dropdown.style.flexShrink = 1;
+            dropdown.style.minWidth = 0;
+
+            List<string> labels = new();
+            foreach (ControlOption option in options)
+                labels.Add(option.Label);
+
+            string selectedLabel = "#";
+            if (preserveCurrentSelection)
+            {
+                string currentPath = GetCurrentControlPath(entry, definition.MemberName);
+                selectedLabel = GetControlLabelForPath(currentPath, options) ?? "#";
+            }
+
+            dropdown.SetOptions(labels, selectedLabel);
+
+            field.Add(label);
+            field.Add(dropdown);
+            container.Add(field);
+            fields.Add(new ControlField(definition.MemberName, dropdown, options));
+        }
+    }
+
+    private static List<ControlFieldDefinition> GetControlFieldDefinitions(object entry, string deviceType)
+    {
+        List<ControlFieldDefinition> definitions = new();
+        if (deviceType == "Scroll" || deviceType == "Motion")
+            return definitions;
+        if (entry is string)
+        {
+            definitions.Add(new("Selection", null, ControlOptionKind.Button));
+            return definitions;
+        }
+        if (entry is Vector2Input.Source || entry is Vector3Input.Source)
+        {
+            if (deviceType == "Keyboard")
+                foreach (string part in GetParts(entry))
+                    definitions.Add(new(HumanizeControlName(part), part, ControlOptionKind.Button));
+            else if (deviceType == "Mouse" || deviceType == "Gamepad")
+            {
+                ControlOptionKind kind = entry is Vector3Input.Source
+                    ? ControlOptionKind.Vector3 : ControlOptionKind.Vector2;
+                definitions.Add(new("Selection", null, kind));
+            }
+            return definitions;
+        }
+        if (HasMember(entry, "binding"))
+            definitions.Add(new("Selection", null, ControlOptionKind.Button));
+        return definitions;
+    }
+
+    private static List<ControlOption> GetAvailableControlOptions(string deviceType, ControlOptionKind kind)
+    {
+        List<ControlOption> controls = new();
+        if (deviceType != "Keyboard" && deviceType != "Mouse" && deviceType != "Gamepad")
+            return controls;
+        foreach (InputDevice device in InputSystem.devices)
+        {
+            if (!MatchesDeviceType(device, deviceType))
+                continue;
+            foreach (InputControl control in device.allControls)
+            {
+                if (control == device || !MatchesControlKind(control, kind))
+                    continue;
+                AddControlOption(controls, GetControlLabel(control), GetBindingPath(control, deviceType));
+            }
+        }
+        if (controls.Count == 0)
+            AddControlsFromLayout(
+                deviceType,
+                deviceType,
+                string.Empty,
+                kind,
+                controls,
+                new HashSet<string>(StringComparer.OrdinalIgnoreCase),
+                0);
+
+        controls.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Label, b.Label));
+        return controls;
+    }
+
+    private static bool MatchesControlKind(InputControl control, ControlOptionKind kind)
+        => kind switch
+        {
+            ControlOptionKind.Button => control is ButtonControl || control is AxisControl,
+            ControlOptionKind.Vector2 => control is Vector2Control,
+            ControlOptionKind.Vector3 => control is Vector3Control || control is Vector2Control,
+            _ => false
+        };
+
+    private static string GetBindingPath(InputControl control, string deviceType)
+    {
+        string path = control.path;
+        string relativePath = path;
+        if (path.StartsWith("<", StringComparison.Ordinal))
+        {
+            int separator = path.IndexOf('>');
+            if (separator >= 0)
+                relativePath = path.Substring(separator + 1).TrimStart('/');
+        }
+        else if (path.StartsWith("/", StringComparison.Ordinal))
+        {
+            int separator = path.IndexOf('/', 1);
+            if (separator >= 0)
+                relativePath = path.Substring(separator + 1);
+        }
+        else
+        {
+            int separator = path.IndexOf('/');
+            if (separator >= 0)
+                relativePath = path.Substring(separator + 1);
+        }
+        return $"<{deviceType}>/{relativePath}";
+    }
+
+    private static void AddControlsFromLayout(
+        string deviceType,
+        string layoutName,
+        string parentPath,
+        ControlOptionKind kind,
+        List<ControlOption> controls,
+        HashSet<string> layoutStack,
+        int depth)
+    {
+        if (depth > 12 || string.IsNullOrWhiteSpace(layoutName) || !layoutStack.Add(layoutName))
+            return;
+        InputControlLayout layout = InputSystem.LoadLayout(layoutName);
+        if (layout != null)
+            foreach (InputControlLayout.ControlItem item in layout.controls)
+            {
+                if (item.isModifyingExistingControl)
+                    continue;
+                string path = string.IsNullOrWhiteSpace(parentPath)
+                    ? item.name : $"{parentPath}/{item.name}";
+                if (IsSelectableLayout(item.layout, kind))
+                    AddControlOption(controls, GetLayoutControlLabel(deviceType, path), $"<{deviceType}>/{path}");
+                if (!string.IsNullOrWhiteSpace(item.layout))
+                    AddControlsFromLayout(deviceType, item.layout, path, kind, controls, layoutStack, depth + 1);
+            }
+        layoutStack.Remove(layoutName);
+    }
+
+    private static bool IsSelectableLayout(string layoutName, ControlOptionKind kind)
+    {
+        if (string.IsNullOrWhiteSpace(layoutName))
+            return false;
+        return kind switch
+        {
+            ControlOptionKind.Button =>
+                InputSystem.IsFirstLayoutBasedOnSecond(layoutName, "Button") ||
+                InputSystem.IsFirstLayoutBasedOnSecond(layoutName, "Axis"),
+            ControlOptionKind.Vector2 =>
+                InputSystem.IsFirstLayoutBasedOnSecond(layoutName, "Vector2"),
+            ControlOptionKind.Vector3 =>
+                InputSystem.IsFirstLayoutBasedOnSecond(layoutName, "Vector3") ||
+                InputSystem.IsFirstLayoutBasedOnSecond(layoutName, "Vector2"),
+            _ => false
+        };
+    }
+
+    private static string GetLayoutControlLabel(string deviceType, string path)
+    {
+        string label = InputControlPath.ToHumanReadableString($"<{deviceType}>/{path}", InputControlPath.HumanReadableStringOptions.OmitDevice);
+        if (string.IsNullOrWhiteSpace(label))
+            label = path.Replace('/', ' ');
+        return HumanizeControlName(label);
+    }
+
+    private static void AddControlOption(List<ControlOption> controls, string label, string bindingPath)
+    {
+        if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(bindingPath))
+            return;
+        foreach (ControlOption existing in controls)
+            if (string.Equals(existing.Label, label, StringComparison.OrdinalIgnoreCase))
+                return;
+        controls.Add(new ControlOption(label, bindingPath));
+    }
+
+    private static bool MatchesDeviceType(InputDevice device, string deviceType)
+        => deviceType switch
+        {
+            "Keyboard" => device is Keyboard,
+            "Mouse" => device is Mouse,
+            "Gamepad" => device is Gamepad,
+            _ => false
+        };
+
+    private static string GetControlLabel(InputControl control)
+    {
+        string label = control.displayName;
+        if (string.IsNullOrWhiteSpace(label) || string.Equals(label, control.name, StringComparison.OrdinalIgnoreCase))
+            label = control.name;
+        return HumanizeControlName(label);
+    }
+
+    private static string GetCurrentControlPath(object entry, string memberName)
+    {
+        if (memberName != null)
+            return GetMember(entry, memberName) as string;
+        return entry as string ?? GetMember(entry, "binding") as string;
+    }
+
+    private static string GetControlLabelForPath(string bindingPath, List<ControlOption> options)
+    {
+        if (string.IsNullOrWhiteSpace(bindingPath))
+            return null;
+        foreach (ControlOption option in options)
+            if (string.Equals(option.BindingPath, bindingPath, StringComparison.OrdinalIgnoreCase))
+                return option.Label;
+        return null;
+    }
+
+    private static bool HasMember(object target, string name)
+    {
+        if (target == null)
+            return false;
+        return
+            target.GetType().GetField(name, InstanceFields) != null ||
+            target.GetType().GetProperty(name, InstanceFields) != null;
+    }
+
+    private static bool ApplySelectedControls(PlayerInput keybinds, string inputName, int bindingIndex, string selectedType, List<ControlField> fields)
+    {
+        if (selectedType == "Scroll" || selectedType == "Motion")
+            return ApplyDeviceType(keybinds, inputName, bindingIndex, selectedType);
+        Array bindings = GetBindings(keybinds, inputName);
+        if (
+            bindings == null ||
+            bindingIndex < 0 || bindingIndex >= bindings.Length ||
+            fields == null || fields.Count == 0
+        )
+            return false;
+        object entry = bindings.GetValue(bindingIndex);
+        if (entry == null)
+            return false;
+        List<string> selectedPaths = new();
+        foreach (ControlField field in fields)
+        {
+            string selectedLabel = field.Selector.value;
+            ControlOption selectedOption = null;
+            foreach (ControlOption option in field.Options)
+                if (string.Equals(option.Label, selectedLabel, StringComparison.Ordinal)) selectedOption = option;
+                    break;
+        }
+        if (entry is string)
+        {
+            bindings.SetValue(selectedPaths[0] ?? string.Empty, bindingIndex);
+            return true;
+        }
+        if (entry is Vector2Input.Source || entry is Vector3Input.Source)
+        {
+            bool composite = fields.Count > 1;
+            SetMember(entry, "useComposite", composite);
+            if (composite)
+            {
+                SetMember(entry, "binding", string.Empty);
+                for (int i = 0; i < fields.Count; i++)
+                    SetMember(entry, fields[i].MemberName, selectedPaths[i] ?? string.Empty);
+                SetEnumMember(entry, "mode", "Direction");
+            }
+            else
+            {
+                SetMember(entry, "binding", selectedPaths[0] ?? string.Empty);
+                ClearCompositeMembers(entry);
+                string mode = GetMember(entry, "mode")?.ToString();
+                if (mode == "Tilt" || mode == "Scroll")
+                    SetEnumMember(entry, "mode", "Direction");
+            }
+        }
+        else if (!SetMember(entry, "binding", selectedPaths[0] ?? string.Empty))
+            return false;
+        bindings.SetValue(entry, bindingIndex);
+        return true;
+    }
+
+    private static string HumanizeControlName(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+        StringBuilder result = new(value.Length + 8);
+        for (int i = 0; i < value.Length; i++)
+        {
+            char character = value[i];
+            if (character is '/' or '_')
+            {
+                if (result.Length > 0 && result[result.Length - 1] != ' ')
+                    result.Append(' ');
+                continue;
+            }
+            if (char.IsUpper(character) && i > 0 && (char.IsLower(value[i - 1]) || char.IsDigit(value[i - 1])))
+                result.Append(' ');
+            result.Append(character);
+        }
+        string[] words = result.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+        {
+            if (
+                string.Equals(words[i], "dpad", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(words[i], "d-pad", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                words[i] = "D-pad";
+                continue;
+            }
+            string lower = words[i].ToLowerInvariant();
+            words[i] = char.ToUpperInvariant(lower[0]) + lower.Substring(1);
+        }
+        return string.Join(" ", words);
+    }
+
+    private static string GetCurrentControlLabel(object entry, string deviceType)
+    {
+        string binding = entry as string ?? GetMember(entry, "binding") as string;
+        if (
+            string.IsNullOrWhiteSpace(binding) &&
+            GetMember(entry, "useComposite") is bool composite &&
+            composite
+        )
+            foreach (string part in GetParts(entry))
+            {
+                binding = GetMember(entry, part) as string;
+                if (!string.IsNullOrWhiteSpace(binding))
+                    break;
+            }
+        if (string.IsNullOrWhiteSpace(binding))
+            return null;
+        string relativePath = binding;
+        int separator = binding.IndexOf('>');
+        if (separator >= 0)
+            relativePath = binding.Substring(separator + 1).TrimStart('/');
+        foreach (InputDevice device in InputSystem.devices)
+        {
+            if (!MatchesDeviceType(device, deviceType))
+                continue;
+            foreach (InputControl control in device.allControls)
+                if (control.path.EndsWith("/" + relativePath, StringComparison.OrdinalIgnoreCase))
+                    return GetControlLabel(control);
+        }
+        return GetLayoutControlLabel(deviceType, relativePath);
     }
 
     private static Array GetBindings(PlayerInput keybinds, string inputName)
@@ -157,58 +592,30 @@ public static class KeybindPopupController
         return GetTypeFromPath(binding) ?? "Keyboard";
     }
 
-    private static bool ApplyDeviceType(
-        PlayerInput keybinds,
-        string inputName,
-        int bindingIndex,
-        string selectedType)
+    private static bool ApplyDeviceType(PlayerInput keybinds, string inputName, int bindingIndex, string selectedType)
     {
         Array bindings = GetBindings(keybinds, inputName);
         if (bindings == null || bindingIndex < 0 || bindingIndex >= bindings.Length)
             return false;
 
         object entry = bindings.GetValue(bindingIndex);
-        if (entry == null)
+        if (entry == null || (entry is not Vector2Input.Source && entry is not Vector3Input.Source))
             return false;
-        if (selectedType == "Scroll" || selectedType == "Motion")
-        {
-            if (entry is string)
-                return false;
-            if (!SetEnumMember(entry, "mode", selectedType == "Scroll" ? "Scroll" : "Tilt"))
-                return false;
-
-            SetMember(entry, "useComposite", false);
-            if (selectedType == "Scroll")
-                SetMember(entry, "binding", "<Mouse>/scroll");
-        }
-        else if (entry is string path)
-            entry = ReplaceDevice(path, selectedType);
-        else
-        {
-            bool composite = GetMember(entry, "useComposite") is bool value && value;
-            if (composite)
-                foreach (string part in GetParts(entry))
-                {
-                    string component = GetMember(entry, part) as string;
-                    if (!string.IsNullOrWhiteSpace(component))
-                        SetMember(entry, part,
-                            ReplaceDevice(component, selectedType));
-                }
-            else
-            {
-                string bindingPath = GetMember(entry, "binding") as string;
-                if (string.IsNullOrWhiteSpace(bindingPath))
-                    return false;
-                SetMember(entry, "binding", ReplaceDevice(bindingPath, selectedType));
-            }
-
-            string mode = GetMember(entry, "mode")?.ToString();
-            if (mode == "Scroll" || mode == "Tilt")
-                SetEnumMember(entry, "mode", "Direction");
-        }
-
+        string mode = selectedType == "Scroll"
+            ? "Scroll" : "Tilt";
+        if (!SetEnumMember(entry, "mode", mode))
+            return false;
+        SetMember(entry, "useComposite", false);
+        SetMember(entry, "binding", selectedType == "Scroll" ? "<Mouse>/scroll" : string.Empty);
+        ClearCompositeMembers(entry);
         bindings.SetValue(entry, bindingIndex);
         return true;
+    }
+
+    private static void ClearCompositeMembers(object entry)
+    {
+        foreach (string part in GetParts(entry))
+            SetMember(entry, part, string.Empty);
     }
 
     private static string ReplaceDevice(string path, string device)
