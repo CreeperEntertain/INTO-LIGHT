@@ -427,9 +427,6 @@ public static class KeybindPopupController
             foreach (ControlOption option in field.Options)
                 if (string.Equals(option.Label, selectedLabel, StringComparison.Ordinal)) selectedOption = option;
                     break;
-            if (selectedOption == null)
-                return false;
-            selectedPaths.Add(selectedOption.BindingPath);
         }
         if (entry is string)
         {
