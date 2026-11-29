@@ -8,8 +8,6 @@ using ControlOptionKind = KeybindControlOptionBuilder.ControlOptionKind;
 
 public static class KeybindPopupController
 {
-    private const BindingFlags InstanceFields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-
     private static readonly string[] ButtonDevices =
     {
         "Keyboard", "Mouse", "Gamepad"
@@ -198,7 +196,7 @@ public static class KeybindPopupController
         if (entry is Vector2Input.Source || entry is Vector3Input.Source)
         {
             if (deviceType == "Keyboard")
-                foreach (string part in GetParts(entry))
+                foreach (string part in KeybindBindingEntryAccess.GetParts(entry))
                     definitions.Add(new(KeybindControlOptionBuilder.HumanizeControlName(part), part, ControlOptionKind.Button));
             else if (deviceType == "Mouse" || deviceType == "Gamepad")
             {
@@ -208,7 +206,7 @@ public static class KeybindPopupController
             }
             return definitions;
         }
-        if (HasMember(entry, "binding"))
+        if (KeybindBindingEntryAccess.HasMember(entry, "binding"))
             definitions.Add(new("Selection", null, ControlOptionKind.Button));
         return definitions;
     }
@@ -216,8 +214,8 @@ public static class KeybindPopupController
     private static string GetCurrentControlPath(object entry, string memberName)
     {
         if (memberName != null)
-            return GetMember(entry, memberName) as string;
-        return entry as string ?? GetMember(entry, "binding") as string;
+            return KeybindBindingEntryAccess.GetMember(entry, memberName) as string;
+        return entry as string ?? KeybindBindingEntryAccess.GetMember(entry, "binding") as string;
     }
 
     private static string GetControlLabelForPath(string bindingPath, List<ControlOption> options)
@@ -228,15 +226,6 @@ public static class KeybindPopupController
             if (string.Equals(option.BindingPath, bindingPath, StringComparison.OrdinalIgnoreCase))
                 return option.Label;
         return null;
-    }
-
-    private static bool HasMember(object target, string name)
-    {
-        if (target == null)
-            return false;
-        return
-            target.GetType().GetField(name, InstanceFields) != null ||
-            target.GetType().GetProperty(name, InstanceFields) != null;
     }
 
     private static bool ApplySelectedControls(PlayerInput keybinds, string inputName, int bindingIndex, string selectedType, List<ControlField> fields)
@@ -270,24 +259,24 @@ public static class KeybindPopupController
         if (entry is Vector2Input.Source || entry is Vector3Input.Source)
         {
             bool composite = fields.Count > 1;
-            SetMember(entry, "useComposite", composite);
+            KeybindBindingEntryAccess.SetMember(entry, "useComposite", composite);
             if (composite)
             {
-                SetMember(entry, "binding", string.Empty);
+                KeybindBindingEntryAccess.SetMember(entry, "binding", string.Empty);
                 for (int i = 0; i < fields.Count; i++)
-                    SetMember(entry, fields[i].MemberName, selectedPaths[i] ?? string.Empty);
-                SetEnumMember(entry, "mode", "Direction");
+                    KeybindBindingEntryAccess.SetMember(entry, fields[i].MemberName, selectedPaths[i] ?? string.Empty);
+                KeybindBindingEntryAccess.SetEnumMember(entry, "mode", "Direction");
             }
             else
             {
-                SetMember(entry, "binding", selectedPaths[0] ?? string.Empty);
-                ClearCompositeMembers(entry);
-                string mode = GetMember(entry, "mode")?.ToString();
+                KeybindBindingEntryAccess.SetMember(entry, "binding", selectedPaths[0] ?? string.Empty);
+                KeybindBindingEntryAccess.ClearCompositeMembers(entry);
+                string mode = KeybindBindingEntryAccess.GetMember(entry, "mode")?.ToString();
                 if (mode == "Tilt" || mode == "Scroll")
-                    SetEnumMember(entry, "mode", "Direction");
+                    KeybindBindingEntryAccess.SetEnumMember(entry, "mode", "Direction");
             }
         }
-        else if (!SetMember(entry, "binding", selectedPaths[0] ?? string.Empty))
+        else if (!KeybindBindingEntryAccess.SetMember(entry, "binding", selectedPaths[0] ?? string.Empty))
             return false;
         bindings.SetValue(entry, bindingIndex);
         return true;
@@ -320,7 +309,7 @@ public static class KeybindPopupController
         if (fieldName == null)
             return null;
 
-        FieldInfo field = typeof(PlayerInput).GetField(fieldName, InstanceFields);
+        FieldInfo field = typeof(PlayerInput).GetField(fieldName, KeybindBindingEntryAccess.InstanceFields);
         return field != null ? field.GetValue(keybinds) as Array : null;
     }
 
@@ -328,35 +317,35 @@ public static class KeybindPopupController
     {
         if (entry is string)
             return ButtonDevices;
-        if (GetMember(entry, "useComposite") is bool)
+        if (KeybindBindingEntryAccess.GetMember(entry, "useComposite") is bool)
         {
             string normalized = Normalize(inputName);
             if (normalized == "movehand")
                 return Vector3Devices;
             return Vector2Devices;
         }
-        if (GetMember(entry, "binding") is string)
+        if (KeybindBindingEntryAccess.GetMember(entry, "binding") is string)
             return ButtonDevices;
         return Array.Empty<string>();
     }
 
     private static string GetCurrentType(object entry)
     {
-        string mode = GetMember(entry, "mode")?.ToString();
+        string mode = KeybindBindingEntryAccess.GetMember(entry, "mode")?.ToString();
         if (string.Equals(mode, "Scroll", StringComparison.OrdinalIgnoreCase))
             return "Scroll";
         if (string.Equals(mode, "Tilt", StringComparison.OrdinalIgnoreCase))
             return "Motion";
-        if (GetMember(entry, "useComposite") is bool composite && composite)
-            foreach (string part in GetParts(entry))
+        if (KeybindBindingEntryAccess.GetMember(entry, "useComposite") is bool composite && composite)
+            foreach (string part in KeybindBindingEntryAccess.GetParts(entry))
             {
-                string path = GetMember(entry, part) as string;
+                string path = KeybindBindingEntryAccess.GetMember(entry, part) as string;
                 string type = GetTypeFromPath(path);
                 if (type != null)
                     return type;
             }
 
-        string binding = entry as string ?? GetMember(entry, "binding") as string;
+        string binding = entry as string ?? KeybindBindingEntryAccess.GetMember(entry, "binding") as string;
         return GetTypeFromPath(binding) ?? "Keyboard";
     }
 
@@ -371,19 +360,13 @@ public static class KeybindPopupController
             return false;
         string mode = selectedType == "Scroll"
             ? "Scroll" : "Tilt";
-        if (!SetEnumMember(entry, "mode", mode))
+        if (!KeybindBindingEntryAccess.SetEnumMember(entry, "mode", mode))
             return false;
-        SetMember(entry, "useComposite", false);
-        SetMember(entry, "binding", selectedType == "Scroll" ? "<Mouse>/scroll" : string.Empty);
-        ClearCompositeMembers(entry);
+        KeybindBindingEntryAccess.SetMember(entry, "useComposite", false);
+        KeybindBindingEntryAccess.SetMember(entry, "binding", selectedType == "Scroll" ? "<Mouse>/scroll" : string.Empty);
+        KeybindBindingEntryAccess.ClearCompositeMembers(entry);
         bindings.SetValue(entry, bindingIndex);
         return true;
-    }
-
-    private static void ClearCompositeMembers(object entry)
-    {
-        foreach (string part in GetParts(entry))
-            SetMember(entry, part, string.Empty);
     }
 
     private static string GetTypeFromPath(string path)
@@ -408,59 +391,6 @@ public static class KeybindPopupController
         if (device.Equals("Sensor", StringComparison.OrdinalIgnoreCase))
             return "Motion";
         return null;
-    }
-
-    private static string[] GetParts(object entry)
-    {
-        return entry.GetType().GetField("forward", InstanceFields) != null
-            ? new[] { "up", "down", "left", "right", "forward", "backward" }
-            : new[] { "up", "down", "left", "right" };
-    }
-
-    private static object GetMember(object target, string name)
-    {
-        if (target == null)
-            return null;
-
-        FieldInfo field = target.GetType().GetField(name, InstanceFields);
-        if (field != null)
-            return field.GetValue(target);
-
-        PropertyInfo property = target.GetType().GetProperty(name, InstanceFields);
-        return property != null && property.CanRead
-            ? property.GetValue(target) : null;
-    }
-
-    private static bool SetMember(object target, string name, object value)
-    {
-        if (target == null)
-            return false;
-
-        FieldInfo field = target.GetType().GetField(name, InstanceFields);
-        if (field != null)
-        {
-            field.SetValue(target, value);
-            return true;
-        }
-
-        PropertyInfo property = target.GetType().GetProperty(name, InstanceFields);
-        if (property == null || !property.CanWrite)
-            return false;
-
-        property.SetValue(target, value);
-        return true;
-    }
-
-    private static bool SetEnumMember(
-        object target, string name, string enumValue)
-    {
-        FieldInfo field = target?.GetType().GetField(name, InstanceFields);
-        if (field == null || !field.FieldType.IsEnum)
-            return false;
-
-        object value = Enum.Parse(field.FieldType, enumValue, true);
-        field.SetValue(target, value);
-        return true;
     }
 
     private static string Normalize(string value)
