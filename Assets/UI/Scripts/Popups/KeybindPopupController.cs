@@ -129,10 +129,10 @@ public static class KeybindPopupController
 
         List<ControlField> controlFields = new();
         selector.SetOptions(options, GetCurrentType(entry));
-        RefreshControlFields(controlFieldsContainer, controlFields, selector.value, entry);
+        RefreshControlFields(controlFieldsContainer, controlFields, selector.value, entry, true);
         selector.RegisterValueChangedCallback(evt =>
         {
-            RefreshControlFields( controlFieldsContainer, controlFields, evt.newValue, entry);
+            RefreshControlFields(controlFieldsContainer, controlFields, evt.newValue, entry, false);
         });
         rows.Add(row);
         string popupId = $"keybind-{Normalize(inputName)}-{bindingIndex}";
@@ -151,25 +151,22 @@ public static class KeybindPopupController
         );
     }
 
-    private static void RefreshControlFields(VisualElement container, List<ControlField> fields, string deviceType, object entry)
+    private static void RefreshControlFields(VisualElement container, List<ControlField> fields, string deviceType, object entry, bool preserveCurrentSelection)
     {
         fields.Clear();
         container.Clear();
         List<ControlFieldDefinition> definitions = GetControlFieldDefinitions(entry, deviceType);
+        container.style.display = definitions.Count > 0
+            ? DisplayStyle.Flex : DisplayStyle.None;
         if (definitions.Count == 0)
-        {
-            container.style.display = DisplayStyle.None;
             return;
-        }
 
-        container.style.display = DisplayStyle.Flex;
         container.style.flexDirection = FlexDirection.Row;
         container.style.flexWrap = Wrap.NoWrap;
         foreach (ControlFieldDefinition definition in definitions)
         {
             List<ControlOption> options = GetAvailableControlOptions(deviceType, definition.Kind);
-            if (options.Count == 0)
-                continue;
+            options.Insert(0, new ControlOption("#", string.Empty));
 
             VisualElement field = new();
             field.style.flexDirection = FlexDirection.Column;
@@ -194,15 +191,20 @@ public static class KeybindPopupController
             foreach (ControlOption option in options)
                 labels.Add(option.Label);
 
-            string currentPath = GetCurrentControlPath(entry, definition.MemberName);
-            dropdown.SetOptions(labels, GetControlLabelForPath(currentPath, options));
+            string selectedLabel = "#";
+            if (preserveCurrentSelection)
+            {
+                string currentPath = GetCurrentControlPath(entry, definition.MemberName);
+                selectedLabel = GetControlLabelForPath(currentPath, options) ?? "#";
+            }
+
+            dropdown.SetOptions(labels, selectedLabel);
+
             field.Add(label);
             field.Add(dropdown);
             container.Add(field);
             fields.Add(new ControlField(definition.MemberName, dropdown, options));
         }
-        if (fields.Count == 0)
-            container.style.display = DisplayStyle.None;
     }
 
     private static List<ControlFieldDefinition> GetControlFieldDefinitions(object entry, string deviceType)
@@ -215,26 +217,17 @@ public static class KeybindPopupController
             definitions.Add(new("Selection", null, ControlOptionKind.Button));
             return definitions;
         }
-        if (entry is Vector2Input.Source vector2)
+        if (entry is Vector2Input.Source || entry is Vector3Input.Source)
         {
-            if (vector2.mode is Vector2Input.SourceMode.Tilt or Vector2Input.SourceMode.Scroll)
-                return definitions;
-            if (vector2.useComposite)
-                foreach (string part in GetParts(entry))
-                    definitions.Add(new( HumanizeControlName(part), part, ControlOptionKind.Button));
-            else
-                definitions.Add(new("Selection", null, ControlOptionKind.Vector2));
-            return definitions;
-        }
-        if (entry is Vector3Input.Source vector3)
-        {
-            if (vector3.mode == Vector3Input.SourceMode.Tilt)
-                return definitions;
-            if (vector3.useComposite)
+            if (deviceType == "Keyboard")
                 foreach (string part in GetParts(entry))
                     definitions.Add(new(HumanizeControlName(part), part, ControlOptionKind.Button));
-            else
-                definitions.Add(new("Selection", null, ControlOptionKind.Vector3));
+            else if (deviceType == "Mouse" || deviceType == "Gamepad")
+            {
+                ControlOptionKind kind = entry is Vector3Input.Source
+                    ? ControlOptionKind.Vector3 : ControlOptionKind.Vector2;
+                definitions.Add(new("Selection", null, kind));
+            }
             return definitions;
         }
         if (HasMember(entry, "binding"))
@@ -426,31 +419,45 @@ public static class KeybindPopupController
         object entry = bindings.GetValue(bindingIndex);
         if (entry == null)
             return false;
+        List<string> selectedPaths = new();
         foreach (ControlField field in fields)
         {
             string selectedLabel = field.Selector.value;
             ControlOption selectedOption = null;
             foreach (ControlOption option in field.Options)
-                if (string.Equals(option.Label, selectedLabel, StringComparison.Ordinal))
-                {
-                    selectedOption = option;
+                if (string.Equals(option.Label, selectedLabel, StringComparison.Ordinal)) selectedOption = option;
                     break;
-                }
             if (selectedOption == null)
                 return false;
-            if (field.MemberName != null)
-                if (!SetMember(entry, field.MemberName, selectedOption.BindingPath))
-                    return false;
-            else if (entry is string)
-                entry = selectedOption.BindingPath;
-            else
-                if (!SetMember(entry, "binding", selectedOption.BindingPath))
-                    return false;
+            selectedPaths.Add(selectedOption.BindingPath);
         }
-        if (entry is Vector2Input.Source vector2)
-            vector2.useComposite = fields.Count > 1;
-        if (entry is Vector3Input.Source vector3)
-            vector3.useComposite = fields.Count > 1;
+        if (entry is string)
+        {
+            bindings.SetValue(selectedPaths[0] ?? string.Empty, bindingIndex);
+            return true;
+        }
+        if (entry is Vector2Input.Source || entry is Vector3Input.Source)
+        {
+            bool composite = fields.Count > 1;
+            SetMember(entry, "useComposite", composite);
+            if (composite)
+            {
+                SetMember(entry, "binding", string.Empty);
+                for (int i = 0; i < fields.Count; i++)
+                    SetMember(entry, fields[i].MemberName, selectedPaths[i] ?? string.Empty);
+                SetEnumMember(entry, "mode", "Direction");
+            }
+            else
+            {
+                SetMember(entry, "binding", selectedPaths[0] ?? string.Empty);
+                ClearCompositeMembers(entry);
+                string mode = GetMember(entry, "mode")?.ToString();
+                if (mode == "Tilt" || mode == "Scroll")
+                    SetEnumMember(entry, "mode", "Direction");
+            }
+        }
+        else if (!SetMember(entry, "binding", selectedPaths[0] ?? string.Empty))
+            return false;
         bindings.SetValue(entry, bindingIndex);
         return true;
     }
@@ -588,58 +595,30 @@ public static class KeybindPopupController
         return GetTypeFromPath(binding) ?? "Keyboard";
     }
 
-    private static bool ApplyDeviceType(
-        PlayerInput keybinds,
-        string inputName,
-        int bindingIndex,
-        string selectedType)
+    private static bool ApplyDeviceType(PlayerInput keybinds, string inputName, int bindingIndex, string selectedType)
     {
         Array bindings = GetBindings(keybinds, inputName);
         if (bindings == null || bindingIndex < 0 || bindingIndex >= bindings.Length)
             return false;
 
         object entry = bindings.GetValue(bindingIndex);
-        if (entry == null)
+        if (entry == null || (entry is not Vector2Input.Source && entry is not Vector3Input.Source))
             return false;
-        if (selectedType == "Scroll" || selectedType == "Motion")
-        {
-            if (entry is string)
-                return false;
-            if (!SetEnumMember(entry, "mode", selectedType == "Scroll" ? "Scroll" : "Tilt"))
-                return false;
-
-            SetMember(entry, "useComposite", false);
-            if (selectedType == "Scroll")
-                SetMember(entry, "binding", "<Mouse>/scroll");
-        }
-        else if (entry is string path)
-            entry = ReplaceDevice(path, selectedType);
-        else
-        {
-            bool composite = GetMember(entry, "useComposite") is bool value && value;
-            if (composite)
-                foreach (string part in GetParts(entry))
-                {
-                    string component = GetMember(entry, part) as string;
-                    if (!string.IsNullOrWhiteSpace(component))
-                        SetMember(entry, part,
-                            ReplaceDevice(component, selectedType));
-                }
-            else
-            {
-                string bindingPath = GetMember(entry, "binding") as string;
-                if (string.IsNullOrWhiteSpace(bindingPath))
-                    return false;
-                SetMember(entry, "binding", ReplaceDevice(bindingPath, selectedType));
-            }
-
-            string mode = GetMember(entry, "mode")?.ToString();
-            if (mode == "Scroll" || mode == "Tilt")
-                SetEnumMember(entry, "mode", "Direction");
-        }
-
+        string mode = selectedType == "Scroll"
+            ? "Scroll" : "Tilt";
+        if (!SetEnumMember(entry, "mode", mode))
+            return false;
+        SetMember(entry, "useComposite", false);
+        SetMember(entry, "binding", selectedType == "Scroll" ? "<Mouse>/scroll" : string.Empty);
+        ClearCompositeMembers(entry);
         bindings.SetValue(entry, bindingIndex);
         return true;
+    }
+
+    private static void ClearCompositeMembers(object entry)
+    {
+        foreach (string part in GetParts(entry))
+            SetMember(entry, part, string.Empty);
     }
 
     private static string ReplaceDevice(string path, string device)
