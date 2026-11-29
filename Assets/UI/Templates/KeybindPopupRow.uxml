@@ -7,6 +7,7 @@
 >
     <ui:VisualElement name="BindingRow" style="flex-direction: row; align-items: center; width: 100%; margin-bottom: 8px;">
         <DropdownSelector name="BindingSelector" style="flex-grow: 1;" />
+        <DropdownSelector name="ControlSelector" style="flex-grow: 1; margin-left: 10px;" />
         <ui:Button name="RecordButton" text="Record" class="popup-box__button" style="width: 100px; margin-left: 10px;" />
     </ui:VisualElement>
 </ui:UXML>

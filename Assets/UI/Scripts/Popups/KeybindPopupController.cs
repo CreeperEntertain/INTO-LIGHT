@@ -1,7 +1,10 @@
 
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
 
 public static class KeybindPopupController
@@ -65,14 +68,17 @@ public static class KeybindPopupController
 
         TemplateContainer row = rowAsset.CloneTree();
         DropdownSelector selector = row.Q<DropdownSelector>("BindingSelector");
+        DropdownSelector controlSelector = row.Q<DropdownSelector>("ControlSelector");
         Button recordButton = row.Q<Button>("RecordButton");
-        if (selector == null || recordButton == null)
+        if (selector == null || controlSelector == null || recordButton == null)
         {
             Debug.LogError("Keybind popup row needs BindingSelector and RecordButton.");
             return;
         }
 
         selector.SetOptions(options, GetCurrentType(entry));
+        RefreshControlSelector(controlSelector, selector.value, entry);
+        selector.RegisterValueChangedCallback(evt => RefreshControlSelector(controlSelector, evt.newValue, entry));
         rows.Add(row);
         string popupId = $"keybind-{Normalize(inputName)}-{bindingIndex}";
         PopupManager.ShowComplex(
@@ -88,6 +94,71 @@ public static class KeybindPopupController
             }, () => false),
             new PopupButton("Cancel", null)
         );
+    }
+
+    private static void RefreshControlSelector(DropdownSelector selector, string deviceType, object entry)
+    {
+        if (selector == null)
+            return;
+        List<string> controls = GetAvailableControls(deviceType);
+        selector.SetOptions(controls, GetCurrentControlLabel(entry));
+        selector.SetEnabled(controls.Count > 0);
+    }
+
+    private static List<string> GetAvailableControls(string deviceType)
+    {
+        List<string> controls = new();
+        if (deviceType != "Keyboard" && deviceType != "Mouse" && deviceType != "Gamepad")
+            return controls;
+        foreach (InputDevice device in InputSystem.devices)
+        {
+            bool matchesDevice = deviceType switch
+            {
+                "Keybard" => device is Keyboard,
+                "Mouse" => device is Mouse,
+                "Gamepad" => device is Gamepad,
+                _ => false
+            };
+            if (!matchesDevice)
+                continue;
+            foreach (InputControl control in device.allControls)
+            {
+                if (control == device)
+                    continue;
+                if (control is not ButtonControl && control is not Vector2Control && control is not Vector3Control)
+                    continue;
+                if (control.children.Count > 0 && control is not Vector2Control && control is not Vector3Control)
+                    continue;
+                string label = InputControlPath.ToHumanReadableString(control.path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+                if (string.IsNullOrWhiteSpace(label))
+                    label = control.displayName;
+                if (string.IsNullOrWhiteSpace(label))
+                    label = control.name;
+                if (string.IsNullOrWhiteSpace(label) && !controls.Contains(label))
+                    controls.Add(label);
+            }
+        }
+        controls.Sort(StringComparer.OrdinalIgnoreCase);
+        return controls;
+    }
+
+    private static string GetCurrentControlLabel(object entry)
+    {
+        string binding = entry as string ?? GetMember(entry, "binding") as string;
+        if (
+            string.IsNullOrWhiteSpace(binding) &&
+            GetMember(entry, "useComposite") is bool composite &&
+            composite
+        )
+            foreach (string part in GetParts(entry))
+            {
+                binding = GetMember(entry, part) as string;
+                if (!string.IsNullOrWhiteSpace(binding))
+                    break;
+            }
+        if (string.IsNullOrWhiteSpace(binding))
+            return null;
+        return InputControlPath.ToHumanReadableString(binding, InputControlPath.HumanReadableStringOptions.OmitDevice);
     }
 
     private static Array GetBindings(PlayerInput keybinds, string inputName)
