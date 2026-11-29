@@ -114,7 +114,7 @@ public static class KeybindPopupController
         {
             bool matchesDevice = deviceType switch
             {
-                "Keybard" => device is Keyboard,
+                "Keyboard" => device is Keyboard,
                 "Mouse" => device is Mouse,
                 "Gamepad" => device is Gamepad,
                 _ => false
@@ -134,7 +134,7 @@ public static class KeybindPopupController
                     label = control.displayName;
                 if (string.IsNullOrWhiteSpace(label))
                     label = control.name;
-                if (string.IsNullOrWhiteSpace(label) && !controls.Contains(label))
+                if (!string.IsNullOrWhiteSpace(label) && !controls.Contains(label))
                     controls.Add(label);
             }
         }
