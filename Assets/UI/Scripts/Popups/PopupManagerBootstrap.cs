@@ -5,9 +5,8 @@ using UnityEngine.UIElements;
 public class PopupManagerBootstrap : MonoBehaviour
 {
     [SerializeField] private PanelSettings panelSettings;
-    [SerializeField] private StyleSheet popupStyleSheet;
     [SerializeField] private StyleSheetLibrary styleSheetLibrary;
 
     private void Awake()
-        => PopupManager.Initialize(panelSettings, popupStyleSheet, styleSheetLibrary);
+        => PopupManager.Initialize(panelSettings, styleSheetLibrary);
 }
