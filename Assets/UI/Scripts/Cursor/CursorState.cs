@@ -23,15 +23,11 @@ public class CursorState : MonoBehaviour
     }
 
 
-    private bool IsAnyUiOpen()
-        =>  GameState.IsPaused ||
-            GameState.MainMenuActive;
-
     private void UpdateCursorState(bool selecteMenuState)
     {
         if (selecteMenuState)
             cursor.Enable();
-        if (!IsAnyUiOpen())
+        if (!GameState.IsAnyUiOpen)
             cursor.Disable();
     }
 }

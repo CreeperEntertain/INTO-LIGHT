@@ -28,4 +28,9 @@ public static class GameState
         isPaused = newState;
         PauseStateChanged?.Invoke(isPaused);
     }
+
+
+
+    public static bool IsAnyUiOpen
+        => IsPaused || MainMenuActive;
 }
