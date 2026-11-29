@@ -8,22 +8,6 @@ using ControlOptionKind = KeybindControlOptionBuilder.ControlOptionKind;
 
 public static class KeybindPopupController
 {
-    private static readonly string[] ButtonDevices =
-    {
-        "Keyboard", "Mouse", "Gamepad"
-    };
-
-    private static readonly string[] Vector2Devices =
-    {
-        "Keyboard", "Mouse", "Gamepad", "Scroll", "Motion"
-    };
-
-    private static readonly string[] Vector3Devices =
-    {
-        "Keyboard", "Mouse", "Gamepad", "Motion"
-    };
-
-
     private sealed class ControlField
     {
         public string MemberName { get; }
@@ -81,7 +65,7 @@ public static class KeybindPopupController
         if (entry == null)
             return;
 
-        string[] options = GetOptions(inputName, entry);
+        string[] options = KeybindDeviceTypeResolver.GetOptions(inputName, entry);
         if (options.Length == 0)
             return;
 
@@ -104,7 +88,7 @@ public static class KeybindPopupController
         }
 
         List<ControlField> controlFields = new();
-        selector.SetOptions(options, GetCurrentType(entry));
+        selector.SetOptions(options, KeybindDeviceTypeResolver.GetCurrentType(entry));
         RefreshControlFields(controlFieldsContainer, controlFields, selector.value, entry, true);
         selector.RegisterValueChangedCallback(evt =>
         {
@@ -313,42 +297,6 @@ public static class KeybindPopupController
         return field != null ? field.GetValue(keybinds) as Array : null;
     }
 
-    private static string[] GetOptions(string inputName, object entry)
-    {
-        if (entry is string)
-            return ButtonDevices;
-        if (KeybindBindingEntryAccess.GetMember(entry, "useComposite") is bool)
-        {
-            string normalized = Normalize(inputName);
-            if (normalized == "movehand")
-                return Vector3Devices;
-            return Vector2Devices;
-        }
-        if (KeybindBindingEntryAccess.GetMember(entry, "binding") is string)
-            return ButtonDevices;
-        return Array.Empty<string>();
-    }
-
-    private static string GetCurrentType(object entry)
-    {
-        string mode = KeybindBindingEntryAccess.GetMember(entry, "mode")?.ToString();
-        if (string.Equals(mode, "Scroll", StringComparison.OrdinalIgnoreCase))
-            return "Scroll";
-        if (string.Equals(mode, "Tilt", StringComparison.OrdinalIgnoreCase))
-            return "Motion";
-        if (KeybindBindingEntryAccess.GetMember(entry, "useComposite") is bool composite && composite)
-            foreach (string part in KeybindBindingEntryAccess.GetParts(entry))
-            {
-                string path = KeybindBindingEntryAccess.GetMember(entry, part) as string;
-                string type = GetTypeFromPath(path);
-                if (type != null)
-                    return type;
-            }
-
-        string binding = entry as string ?? KeybindBindingEntryAccess.GetMember(entry, "binding") as string;
-        return GetTypeFromPath(binding) ?? "Keyboard";
-    }
-
     private static bool ApplyDeviceType(PlayerInput keybinds, string inputName, int bindingIndex, string selectedType)
     {
         Array bindings = GetBindings(keybinds, inputName);
@@ -369,31 +317,7 @@ public static class KeybindPopupController
         return true;
     }
 
-    private static string GetTypeFromPath(string path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-            return null;
-
-        int end = path.IndexOf('>');
-        if (!path.StartsWith("<", StringComparison.Ordinal) || end < 0)
-            return null;
-
-        string device = path.Substring(1, end - 1);
-        string control = path.Substring(end + 1);
-        if (control.IndexOf("/scroll", StringComparison.OrdinalIgnoreCase) >= 0)
-            return "Scroll";
-        if (device.Equals("Keyboard", StringComparison.OrdinalIgnoreCase))
-            return "Keyboard";
-        if (device.Equals("Mouse", StringComparison.OrdinalIgnoreCase))
-            return "Mouse";
-        if (device.Equals("Gamepad", StringComparison.OrdinalIgnoreCase))
-            return "Gamepad";
-        if (device.Equals("Sensor", StringComparison.OrdinalIgnoreCase))
-            return "Motion";
-        return null;
-    }
-
-    private static string Normalize(string value)
+    public static string Normalize(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return string.Empty;
