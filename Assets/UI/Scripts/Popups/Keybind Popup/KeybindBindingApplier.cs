@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using static KeybindBindingEntryAccess;
 using static KeybindControlOptionBuilder;
+using static KeybindPopupController;
 using static KeybindPopupControlFieldBuilder;
 
 internal static class KeybindBindingApplier
@@ -9,7 +11,7 @@ internal static class KeybindBindingApplier
     {
         if (selectedType == "Scroll" || selectedType == "Motion")
             return ApplyDeviceType(keybinds, inputName, bindingIndex, selectedType);
-        Array bindings = KeybindPopupController.GetBindings(keybinds, inputName);
+        Array bindings = GetBindings(keybinds, inputName);
         if (
             bindings == null ||
             bindingIndex < 0 || bindingIndex >= bindings.Length ||
@@ -36,24 +38,24 @@ internal static class KeybindBindingApplier
         if (entry is Vector2Input.Source || entry is Vector3Input.Source)
         {
             bool composite = fields.Count > 1;
-            KeybindBindingEntryAccess.SetMember(entry, "useComposite", composite);
+            SetMember(entry, "useComposite", composite);
             if (composite)
             {
-                KeybindBindingEntryAccess.SetMember(entry, "binding", string.Empty);
+                SetMember(entry, "binding", string.Empty);
                 for (int i = 0; i < fields.Count; i++)
-                    KeybindBindingEntryAccess.SetMember(entry, fields[i].MemberName, selectedPaths[i] ?? string.Empty);
-                KeybindBindingEntryAccess.SetEnumMember(entry, "mode", "Direction");
+                    SetMember(entry, fields[i].MemberName, selectedPaths[i] ?? string.Empty);
+                SetEnumMember(entry, "mode", "Direction");
             }
             else
             {
-                KeybindBindingEntryAccess.SetMember(entry, "binding", selectedPaths[0] ?? string.Empty);
-                KeybindBindingEntryAccess.ClearCompositeMembers(entry);
-                string mode = KeybindBindingEntryAccess.GetMember(entry, "mode")?.ToString();
+                SetMember(entry, "binding", selectedPaths[0] ?? string.Empty);
+                ClearCompositeMembers(entry);
+                string mode = GetMember(entry, "mode")?.ToString();
                 if (mode == "Tilt" || mode == "Scroll")
-                    KeybindBindingEntryAccess.SetEnumMember(entry, "mode", "Direction");
+                    SetEnumMember(entry, "mode", "Direction");
             }
         }
-        else if (!KeybindBindingEntryAccess.SetMember(entry, "binding", selectedPaths[0] ?? string.Empty))
+        else if (!SetMember(entry, "binding", selectedPaths[0] ?? string.Empty))
             return false;
         bindings.SetValue(entry, bindingIndex);
         return true;
@@ -61,7 +63,7 @@ internal static class KeybindBindingApplier
 
     internal static bool ApplyDeviceType(PlayerInput keybinds, string inputName, int bindingIndex, string selectedType)
     {
-        Array bindings = KeybindPopupController.GetBindings(keybinds, inputName);
+        Array bindings = GetBindings(keybinds, inputName);
         if (bindings == null || bindingIndex < 0 || bindingIndex >= bindings.Length)
             return false;
 
@@ -70,11 +72,11 @@ internal static class KeybindBindingApplier
             return false;
         string mode = selectedType == "Scroll"
             ? "Scroll" : "Tilt";
-        if (!KeybindBindingEntryAccess.SetEnumMember(entry, "mode", mode))
+        if (!SetEnumMember(entry, "mode", mode))
             return false;
-        KeybindBindingEntryAccess.SetMember(entry, "useComposite", false);
-        KeybindBindingEntryAccess.SetMember(entry, "binding", selectedType == "Scroll" ? "<Mouse>/scroll" : string.Empty);
-        KeybindBindingEntryAccess.ClearCompositeMembers(entry);
+        SetMember(entry, "useComposite", false);
+        SetMember(entry, "binding", selectedType == "Scroll" ? "<Mouse>/scroll" : string.Empty);
+        ClearCompositeMembers(entry);
         bindings.SetValue(entry, bindingIndex);
         return true;
     }

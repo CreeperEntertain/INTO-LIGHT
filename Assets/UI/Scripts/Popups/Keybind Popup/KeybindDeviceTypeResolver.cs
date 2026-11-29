@@ -1,4 +1,6 @@
 using System;
+using static KeybindBindingEntryAccess;
+using static KeybindPopupController;
 
 public static class KeybindDeviceTypeResolver
 {
@@ -22,35 +24,35 @@ public static class KeybindDeviceTypeResolver
     {
         if (entry is string)
             return ButtonDevices;
-        if (KeybindBindingEntryAccess.GetMember(entry, "useComposite") is bool)
+        if (GetMember(entry, "useComposite") is bool)
         {
-            string normalized = KeybindPopupController.Normalize(inputName);
+            string normalized = Normalize(inputName);
             if (normalized == "movehand")
                 return Vector3Devices;
             return Vector2Devices;
         }
-        if (KeybindBindingEntryAccess.GetMember(entry, "binding") is string)
+        if (GetMember(entry, "binding") is string)
             return ButtonDevices;
         return Array.Empty<string>();
     }
 
     public static string GetCurrentType(object entry)
     {
-        string mode = KeybindBindingEntryAccess.GetMember(entry, "mode")?.ToString();
+        string mode = GetMember(entry, "mode")?.ToString();
         if (string.Equals(mode, "Scroll", StringComparison.OrdinalIgnoreCase))
             return "Scroll";
         if (string.Equals(mode, "Tilt", StringComparison.OrdinalIgnoreCase))
             return "Motion";
-        if (KeybindBindingEntryAccess.GetMember(entry, "useComposite") is bool composite && composite)
-            foreach (string part in KeybindBindingEntryAccess.GetParts(entry))
+        if (GetMember(entry, "useComposite") is bool composite && composite)
+            foreach (string part in GetParts(entry))
             {
-                string path = KeybindBindingEntryAccess.GetMember(entry, part) as string;
+                string path = GetMember(entry, part) as string;
                 string type = GetTypeFromPath(path);
                 if (type != null)
                     return type;
             }
 
-        string binding = entry as string ?? KeybindBindingEntryAccess.GetMember(entry, "binding") as string;
+        string binding = entry as string ?? GetMember(entry, "binding") as string;
         return GetTypeFromPath(binding) ?? "Keyboard";
     }
 

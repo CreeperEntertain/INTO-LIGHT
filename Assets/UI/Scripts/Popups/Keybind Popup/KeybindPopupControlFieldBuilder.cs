@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static KeybindBindingEntryAccess;
 using static KeybindControlOptionBuilder;
 
 internal static class KeybindPopupControlFieldBuilder
@@ -104,8 +105,8 @@ internal static class KeybindPopupControlFieldBuilder
         if (entry is Vector2Input.Source || entry is Vector3Input.Source)
         {
             if (deviceType == "Keyboard")
-                foreach (string part in KeybindBindingEntryAccess.GetParts(entry))
-                    definitions.Add(new(KeybindControlOptionBuilder.HumanizeControlName(part), part, ControlOptionKind.Button));
+                foreach (string part in GetParts(entry))
+                    definitions.Add(new(HumanizeControlName(part), part, ControlOptionKind.Button));
             else if (deviceType == "Mouse" || deviceType == "Gamepad")
             {
                 ControlOptionKind kind = entry is Vector3Input.Source
@@ -114,7 +115,7 @@ internal static class KeybindPopupControlFieldBuilder
             }
             return definitions;
         }
-        if (KeybindBindingEntryAccess.HasMember(entry, "binding"))
+        if (HasMember(entry, "binding"))
             definitions.Add(new("Selection", null, ControlOptionKind.Button));
         return definitions;
     }
@@ -122,8 +123,8 @@ internal static class KeybindPopupControlFieldBuilder
     private static string GetCurrentControlPath(object entry, string memberName)
     {
         if (memberName != null)
-            return KeybindBindingEntryAccess.GetMember(entry, memberName) as string;
-        return entry as string ?? KeybindBindingEntryAccess.GetMember(entry, "binding") as string;
+            return GetMember(entry, memberName) as string;
+        return entry as string ?? GetMember(entry, "binding") as string;
     }
 
     private static string GetControlLabelForPath(string bindingPath, List<ControlOption> options)

@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static KeybindBindingApplier;
+using static KeybindBindingEntryAccess;
+using static KeybindDeviceTypeResolver;
 using static KeybindPopupControlFieldBuilder;
 
 public static class KeybindPopupController
@@ -34,7 +38,7 @@ public static class KeybindPopupController
         if (fieldName == null)
             return null;
 
-        FieldInfo field = typeof(PlayerInput).GetField(fieldName, KeybindBindingEntryAccess.InstanceFields);
+        FieldInfo field = typeof(PlayerInput).GetField(fieldName, InstanceFields);
         return field != null ? field.GetValue(keybinds) as Array : null;
     }
 
@@ -66,7 +70,7 @@ public static class KeybindPopupController
         if (entry == null)
             return;
 
-        string[] options = KeybindDeviceTypeResolver.GetOptions(inputName, entry);
+        string[] options = GetOptions(inputName, entry);
         if (options.Length == 0)
             return;
 
@@ -89,7 +93,7 @@ public static class KeybindPopupController
         }
 
         List<ControlField> controlFields = new();
-        selector.SetOptions(options, KeybindDeviceTypeResolver.GetCurrentType(entry));
+        selector.SetOptions(options, GetCurrentType(entry));
         RefreshControlFields(controlFieldsContainer, controlFields, selector.value, entry, true);
         selector.RegisterValueChangedCallback(evt =>
         {
@@ -102,7 +106,7 @@ public static class KeybindPopupController
             new PopupButton("Confirm", () =>
             {
                 string selectedType = selector.value;
-                if (!string.IsNullOrWhiteSpace(selectedType) && KeybindBindingApplier.ApplySelectedControls(keybinds, inputName, bindingIndex, selectedType, controlFields))
+                if (!string.IsNullOrWhiteSpace(selectedType) && ApplySelectedControls(keybinds, inputName, bindingIndex, selectedType, controlFields))
                 {
                     keybinds.RebuildActions();
                     onApplied?.Invoke();
@@ -116,7 +120,7 @@ public static class KeybindPopupController
     {
         if (string.IsNullOrWhiteSpace(value))
             return string.Empty;
-        System.Text.StringBuilder result = new(value.Length);
+        StringBuilder result = new(value.Length);
         foreach (char character in value)
             if (char.IsLetterOrDigit(character))
                 result.Append(char.ToLowerInvariant(character));
