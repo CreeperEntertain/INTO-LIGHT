@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using UnityEngine.InputSystem;
 
 public static class InputBindingDisplayDataBuilder
 {
@@ -162,7 +161,7 @@ public static class InputBindingDisplayDataBuilder
             return null;
         return new()
         {
-            ControlName = GetDeviceDisplayName(device),
+            ControlName = InputNameUtility.GetDeviceDisplayName(device),
             VisualType = InputBindingVisualType.Icon,
             IconName = GetBindingIconName(device, control)
         };
@@ -215,15 +214,6 @@ public static class InputBindingDisplayDataBuilder
         return !string.IsNullOrWhiteSpace(device) && !string.IsNullOrWhiteSpace(control);
     }
 
-    private static string GetBindingLabel(string binding)
-    {
-        if (!TryParseBindingPath(binding, out string device, out string control))
-            return string.Empty;
-        if (device.Equals("Keyboard", StringComparison.OrdinalIgnoreCase))
-            return FormatKeyboardKey(control);
-        return FormatDisplayWords(control).ToUpperInvariant();
-    }
-
     private static string GetCompositeControlName(string[] bindings)
     {
         string commonDevice = null;
@@ -240,84 +230,7 @@ public static class InputBindingDisplayDataBuilder
                 return "Mixed Controls";
         }
         return commonDevice != null
-            ? GetDeviceDisplayName(commonDevice) : "Controls";
-    }
-
-    private static string GetDeviceDisplayName(string device)
-    {
-        if (device.Equals("Keyboard", StringComparison.OrdinalIgnoreCase))
-            return "Keyboard";
-        if (device.Equals("Mouse", StringComparison.OrdinalIgnoreCase))
-            return "Mouse";
-        if (device.Equals("Gamepad", StringComparison.OrdinalIgnoreCase))
-            return "Gamepad";
-        return FormatDisplayWords(device);
-    }
-
-    private static string GetDeviceDisplayName(InputDevice device)
-    {
-        if (device is Keyboard)
-            return "Keyboard";
-        if (device is Mouse)
-            return "Mouse";
-        if (device is Gamepad)
-            return "Gamepad";
-        return GetDeviceDisplayName(device.layout);
-    }
-
-
-
-    private static string FormatKeyboardKey(string control)
-        => control.ToLowerInvariant() switch
-        {
-            "space" => "SPACE",
-            "enter" => "ENTER",
-            "escape" => "ESC",
-            "tab" => "TAB",
-            "backspace" => "BACK",
-            "delete" => "DEL",
-
-            "leftctrl" or "leftcontrol" => "L CTRL",
-            "rightctrl" or "rightcontrol" => "R CTRL",
-            "leftshift" => "L SHIFT",
-            "rightshift" => "R SHIFT",
-            "leftalt" => "L ALT",
-            "rightalt" => "R ALT",
-            "leftmeta" => "L META",
-            "rightmeta" => "R META",
-
-            "uparrow" => "↑",
-            "downarrow" => "↓",
-            "leftarrow" => "←",
-            "rightarrow" => "→",
-
-            "pageup" => "PG UP",
-            "pagedown" => "PG DN",
-            "home" => "HOME",
-            "end" => "END",
-
-            _ => FormatDisplayWords(control).ToUpperInvariant()
-        };
-    
-    private static string FormatDisplayWords(string value)
-    {
-        if (string.IsNullOrEmpty(value))
-            return string.Empty;
-        StringBuilder result = new();
-        for (int i = 0; i < value.Length; i++)
-        {
-            char character = value[i];
-            if (character is '/' or '_' or '-')
-            {
-                if (result.Length > 0 && result[result.Length - 1] != ' ')
-                    result.Append(' ');
-                continue;
-            }
-            if (char.IsUpper(character) && i > 0 && (char.IsLower(value[i - 1]) || char.IsDigit(value[i - 1])))
-                result.Append(' ');
-            result.Append(character);
-        }
-        return result.ToString().Trim();
+            ? InputNameUtility.GetDeviceDisplayName(commonDevice) : "Controls";
     }
 
     private static string ToKebabCase(string value)
