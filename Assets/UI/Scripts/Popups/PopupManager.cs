@@ -34,9 +34,9 @@ public static class PopupManager
     }
 
 
-    public static void Initialize(PanelSettings settings, StyleSheet styleSheet, StyleSheetLibrary library)
+    public static void Initialize(PanelSettings settings, StyleSheetLibrary library)
     {
-        if (settings == null || styleSheet == null)
+        if (settings == null)
         {
             Debug.LogError("PopupManager requires PanelSettings and a popup stylesheet.");
             return;
