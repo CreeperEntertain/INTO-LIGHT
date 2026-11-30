@@ -167,10 +167,17 @@ internal static class KeybindControlOptionBuilder
     
     internal static string GetControlLabel(InputControl control)
     {
-        string label = control.displayName;
-        if (string.IsNullOrWhiteSpace(label) || string.Equals(label, control.name, StringComparison.OrdinalIgnoreCase))
-            label = control.name;
-        return HumanizeControlName(label);
+        string path = control.path;
+        int separator = path.IndexOf('>');
+        if (separator >= 0)
+            path = path.Substring(separator + 1);
+        else
+        {
+            separator = path.IndexOf('/');
+            if (separator >= 0)
+                path = path.Substring(separator + 1);
+        }
+        return HumanizeControlName(path.Trim('/').Replace('/', ' '));
     }
 
     internal static string HumanizeControlName(string value)

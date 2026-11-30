@@ -108,6 +108,7 @@ public static class KeybindPopupController
 
         void SetRecordingState(bool recording)
         {
+            keybinds.SetActionsEnabled(!recording);
             selector.SetEnabled(!recording);
             foreach (ControlField field in controlFields)
                 field.Selector.SetEnabled(!recording);
