@@ -9,6 +9,7 @@ public partial class InputBindingFoldout : MenuFoldout
 
     public VisualTreeAsset PopupContentAsset { get; set; }
     public VisualTreeAsset PopupRowAsset { get; set; }
+    public UserFeedbackIconLibrary FeedbackIconLibrary { get; set; }
 
     [UxmlAttribute]
     public string InputName
@@ -111,15 +112,28 @@ public partial class InputBindingFoldout : MenuFoldout
         contentContainer.Add(addButton);
     }
 
-    private static Button CreateAddButton()
+    private Image CreateFeedbackIcon(string iconName, string className)
+    {
+        UnityEngine.Object iconSource = null;
+        if (FeedbackIconLibrary != null)
+            iconSource = FeedbackIconLibrary.ResolveIcon(iconName, out _);
+
+        Image icon = InputBindingButton.CreateIcon(iconSource);
+        icon.AddToClassList(className);
+
+        return icon;
+    }
+
+    private Button CreateAddButton()
     {
         Button button = new();
         button.AddToClassList("input-binding-button");
         button.AddToClassList("input-binding-add-button");
 
-        VisualElement icon = new();
-        icon.AddToClassList("input-binding-add-button__icon");
-        button.Add(icon);
+        button.Add(CreateFeedbackIcon(
+            "add",
+            "input-binding-add-button__icon"
+        ));
 
         VisualElement outline = new();
         outline.AddToClassList("input-binding-button__outline");
@@ -129,15 +143,16 @@ public partial class InputBindingFoldout : MenuFoldout
         return button;
     }
 
-    private static Button CreateDeleteButton()
+    private Button CreateDeleteButton()
     {
         Button button = new();
         button.AddToClassList("input-binding-button");
         button.AddToClassList("input-binding-delete-button");
 
-        VisualElement icon = new();
-        icon.AddToClassList("input-binding-delete-button__icon");
-        button.Add(icon);
+        button.Add(CreateFeedbackIcon(
+            "delete",
+            "input-binding-delete-button__icon"
+        ));
 
         VisualElement outline = new();
         outline.AddToClassList("input-binding-button__outline");

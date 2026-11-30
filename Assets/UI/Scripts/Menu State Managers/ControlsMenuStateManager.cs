@@ -10,6 +10,7 @@ public class ControlsMenuStateManager : MonoBehaviour
     [SerializeField] private VisualTreeAsset controlsMenu;
     [SerializeField] private VisualTreeAsset keybindPopupContent;
     [SerializeField] private VisualTreeAsset keybindPopupRow;
+    [SerializeField] private UserFeedbackIconLibrary userFeedbackIcons;
 
     private SideMenuManager sideMenuManager;
     private MenuButton controlsButton;
@@ -86,6 +87,7 @@ public class ControlsMenuStateManager : MonoBehaviour
         {
             foldout.PopupContentAsset = keybindPopupContent;
             foldout.PopupRowAsset = keybindPopupRow;
+            foldout.FeedbackIconLibrary = userFeedbackIcons;
             foldout.Input = keybinds;
         });
         InputDisplayLabel resetLabel = controlsRoot.Q<InputDisplayLabel>("ResetKeybindsLabel");

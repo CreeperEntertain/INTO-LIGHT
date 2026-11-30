@@ -111,7 +111,7 @@ public partial class InputBindingButton : Button
         visualContainer.Add(cluster);
     }
 
-    private static Image CreateIcon(UnityEngine.Object source)
+    internal static Image CreateIcon(UnityEngine.Object source)
     {
         Image icon = new() { scaleMode = ScaleMode.ScaleToFit };
         if (source is Texture2D texture)
