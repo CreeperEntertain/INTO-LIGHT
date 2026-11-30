@@ -7,6 +7,8 @@ public static class PopupManager
 {
     private const int SortingOrder = 1000;
 
+    public static event Action UnhandledPauseBinding;
+
     private static readonly Dictionary<string, PopupBox> popups = new();
     private static readonly Dictionary<string, ComplexPopupBox> complexPopups = new();
 
@@ -27,6 +29,8 @@ public static class PopupManager
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatistics()
     {
+        UnhandledPauseBinding = null;
+
         popups.Clear();
         complexPopups.Clear();
 
@@ -104,6 +108,15 @@ public static class PopupManager
         CreateHost();
         return IsInitialized;
     }
+
+
+    public static void HandlePauseBinding()
+    {
+        if (CloseTopmost())
+            return;
+        UnhandledPauseBinding?.Invoke();
+    }
+
 
     public static void Show(string id, string title, string description, params PopupButton[] buttons)
     {
