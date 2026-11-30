@@ -152,7 +152,7 @@ public static class ToastManager
         {
             duration = seconds;
             height = 32.0f;
-            y = Screen.height;
+            y = initialY;
             targetY = initialY;
             positionStartY = initialY;
 
