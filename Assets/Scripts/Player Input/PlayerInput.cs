@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using static InputBindingDisplayDataBuilder;
 
 [CreateAssetMenu(fileName = "PlayerInput", menuName = "Scriptable Objects/Player Input")]
 public class PlayerInput : ScriptableObject
@@ -14,6 +15,11 @@ public class PlayerInput : ScriptableObject
     {
         new() { binding = "<Keyboard>/r", pressTime = 2.0f },
         new() { binding = "<Gamepad>/select", pressTime = 2.0f }
+    };
+    [SerializeField] private HoldableButtonInput[] saveKeybinds =
+    {
+        new() { binding = "<Keyboard>/t", pressTime = 0.5f },
+        new() { binding = "<Gamepad>/rightShoulder", pressTime = 0.5f }
     };
 
     [Header("UI Bindings")]
@@ -183,6 +189,7 @@ public class PlayerInput : ScriptableObject
     };
 
     public HoldableButtonInput ResetKeybinds { get; private set; }
+    public HoldableButtonInput SaveKeybinds { get; private set; }
     public ReleasableButtonInput Pause { get; private set;}
     public Vector2Input MoveCursor { get; private set; }
     public Vector2Input Scroll { get; private set; }
@@ -227,6 +234,7 @@ public class PlayerInput : ScriptableObject
     private void BuildActions()
     {
         ResetKeybinds = new("Reset Keybinds", resetKeybinds);
+        SaveKeybinds = new("Save Keybinds", saveKeybinds);
 
         Pause = new("Pause", pauseBindings);
         MoveCursor = new("Move Cursor", moveCursorBindings);
@@ -263,6 +271,7 @@ public class PlayerInput : ScriptableObject
     private void EnableActions()
     {
         ResetKeybinds.Enable();
+        SaveKeybinds.Enable();
 
         Pause.Enable();
         MoveCursor.Enable();
@@ -289,6 +298,7 @@ public class PlayerInput : ScriptableObject
     private void DisableActions()
     {
         ResetKeybinds?.Disable();
+        SaveKeybinds?.Disable();
 
         Pause?.Disable();
         MoveCursor?.Disable();
@@ -323,6 +333,7 @@ public class PlayerInput : ScriptableObject
     private void DisableAndDisposeActions()
     {
         ResetKeybinds?.Dispose();
+        SaveKeybinds?.Dispose();
 
         Pause?.Dispose();
         MoveCursor?.Dispose();
@@ -411,28 +422,29 @@ public class PlayerInput : ScriptableObject
     {
         InputBindingDisplayData[] result = InputNameUtility.NormalizeInputName(inputName) switch
         {
-            "resetkeybinds" => InputBindingDisplayDataBuilder.CreateHoldableDisplayData(resetKeybinds),
+            "resetkeybinds" => CreateHoldableDisplayData(resetKeybinds),
+            "savekeybinds" => CreateHoldableDisplayData(saveKeybinds),
 
-            "pause" => InputBindingDisplayDataBuilder.CreateReleasableDisplayData(pauseBindings),
-            "movecursor" => InputBindingDisplayDataBuilder.CreateVector2DisplayData(moveCursorBindings),
-            "scroll" => InputBindingDisplayDataBuilder.CreateVector2DisplayData(scrollBindings),
-            "menuselect" => InputBindingDisplayDataBuilder.CreateReleasableDisplayData(menuSelectBindings),
-            "menuback" => InputBindingDisplayDataBuilder.CreateReleasableDisplayData(menuBackBindings),
-            "menucontext" => InputBindingDisplayDataBuilder.CreateReleasableDisplayData(menuContextBindings),
+            "pause" => CreateReleasableDisplayData(pauseBindings),
+            "movecursor" => CreateVector2DisplayData(moveCursorBindings),
+            "scroll" => CreateVector2DisplayData(scrollBindings),
+            "menuselect" => CreateReleasableDisplayData(menuSelectBindings),
+            "menuback" => CreateReleasableDisplayData(menuBackBindings),
+            "menucontext" => CreateReleasableDisplayData(menuContextBindings),
 
-            "move" => InputBindingDisplayDataBuilder.CreateVector2DisplayData(moveBindings),
-            "jump" => InputBindingDisplayDataBuilder.CreatePathDisplayData(jumpBindings),
-            "movecamera" => InputBindingDisplayDataBuilder.CreateVector2DisplayData(moveCamera),
-            "handmode" => InputBindingDisplayDataBuilder.CreatePathDisplayData(handModeBindings),
+            "move" => CreateVector2DisplayData(moveBindings),
+            "jump" => CreatePathDisplayData(jumpBindings),
+            "movecamera" => CreateVector2DisplayData(moveCamera),
+            "handmode" => CreatePathDisplayData(handModeBindings),
 
-            "resetmotioncalibration" => InputBindingDisplayDataBuilder.CreateHoldableDisplayData(resetMotionCalibration),
-            "movehand" => InputBindingDisplayDataBuilder.CreateVector3DisplayData(moveHand),
+            "resetmotioncalibration" => CreateHoldableDisplayData(resetMotionCalibration),
+            "movehand" => CreateVector3DisplayData(moveHand),
 
-            "grab" => InputBindingDisplayDataBuilder.CreatePathDisplayData(grabBindings),
-            "pose1" => InputBindingDisplayDataBuilder.CreatePathDisplayData(pose1Bindings),
-            "pose2" => InputBindingDisplayDataBuilder.CreatePathDisplayData(pose2Bindings),
-            "pose3" => InputBindingDisplayDataBuilder.CreatePathDisplayData(pose3Bindings),
-            "pose4" => InputBindingDisplayDataBuilder.CreatePathDisplayData(pose4Bindings),
+            "grab" => CreatePathDisplayData(grabBindings),
+            "pose1" => CreatePathDisplayData(pose1Bindings),
+            "pose2" => CreatePathDisplayData(pose2Bindings),
+            "pose3" => CreatePathDisplayData(pose3Bindings),
+            "pose4" => CreatePathDisplayData(pose4Bindings),
 
             _ => Array.Empty<InputBindingDisplayData>()
         };
