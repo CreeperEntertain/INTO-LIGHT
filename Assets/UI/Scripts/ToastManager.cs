@@ -108,7 +108,16 @@ public static class ToastManager
             float targetOpacity = Mathf.Min(fadeIn, fadeOut);
 
             toast.opacity = Mathf.MoveTowards(toast.opacity, targetOpacity, deltaTime / FadeDuration);
-            toast.y = Mathf.MoveTowards(toast.y, targetY, deltaTime * (toast.height + ToastSpacing) / FadeDuration);
+            if (!Mathf.Approximately(toast.targetY, targetY))
+            {
+                toast.positionStartY = toast.y;
+                toast.targetY = targetY;
+                toast.positionElapsed = 0.0f;
+            }
+
+            toast.positionElapsed = Mathf.Min(toast.positionElapsed + deltaTime, FadeDuration);
+            float positionProgress = Mathf.SmoothStep(0.0f, 1.0f, toast.positionElapsed / FadeDuration);
+            toast.y = Mathf.Lerp(toast.positionStartY, toast.targetY, positionProgress);
             toast.container.style.top = toast.y;
             toast.container.style.opacity = toast.opacity;
             targetY += toast.height + ToastSpacing;
