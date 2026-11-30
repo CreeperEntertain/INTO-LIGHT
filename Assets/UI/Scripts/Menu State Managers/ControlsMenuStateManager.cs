@@ -42,6 +42,8 @@ public class ControlsMenuStateManager : MonoBehaviour
             return;
         if (keybinds.ResetKeybinds.WasPressedThisFrame())
             ShowResetKeybindsPopup();
+        if (keybinds.SaveKeybinds.WasPressedThisFrame())
+            ToastManager.Show("Keybinds saved.", 4.0f);
     }
 
 
