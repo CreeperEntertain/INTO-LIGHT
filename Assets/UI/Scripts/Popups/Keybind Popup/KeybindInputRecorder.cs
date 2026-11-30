@@ -49,8 +49,7 @@ internal sealed class KeybindInputRecorder : IDisposable
         this.fields = fields;
         this.onCapture = onCapture;
         this.onFinished = onFinished;
-        targetCount = fields.Count > 1
-            ? Mathf.Min(4, fields.Count) : fields.Count;
+        targetCount = fields.Count;
     }
 
 
@@ -93,6 +92,9 @@ internal sealed class KeybindInputRecorder : IDisposable
             return;
         foreach (InputControl control in device.allControls)
         {
+            if (device is Keyboard && string.Equals(control.name, "anyKey", StringComparison.OrdinalIgnoreCase))
+                continue;
+
             string path = GetBindingPath(control, deviceType);
             if (
                 !availableOptions.TryGetValue(path, out ControlOption option) ||
