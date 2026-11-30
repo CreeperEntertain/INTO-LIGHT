@@ -67,6 +67,7 @@ public class ControlsMenuStateManager : MonoBehaviour
             Debug.LogError("ControlsMenu UXML is not assigned.", this);
             return;
         }
+
         if (keybinds == null)
         {
             Debug.LogError("PlayerInput is not assigned.", this);
@@ -75,8 +76,12 @@ public class ControlsMenuStateManager : MonoBehaviour
 
         controlsRoot = sideMenuManager.Show(controlsMenu);
         if (controlsRoot == null)
+        {
+            Debug.LogError("SideMenuManager.Show() returned null. The Controls menu could not be displayed.", this);
             return;
-        
+        }
+
+        GenerateControlsMenu(controlsRoot);
         controlsRoot.Query<InputBindingFoldout>().ForEach(foldout =>
         {
             foldout.PopupContentAsset = keybindPopupContent;
@@ -135,6 +140,56 @@ public class ControlsMenuStateManager : MonoBehaviour
         {
             controlsRoot.Query<InputBindingFoldout>().ForEach(foldout => foldout.RefreshBindings());
             controlsRoot.Q<InputDisplayLabel>("ResetKeybindsLabel")?.RefreshDisplay();
+        }
+    }
+
+
+    private void GenerateControlsMenu(VisualElement root)
+    {
+        if (root == null)
+        {
+            Debug.LogError("Cannot generate the Controls menu: root is null.", this);
+            return;
+        }
+
+        ScrollView scrollView = root.Q<ScrollView>("ControlsScrollView");
+        if (scrollView == null)
+        {
+            Debug.LogError("ControlsScrollView was not found in ControlsMenu UXML.", this);
+            return;
+        }
+
+        VisualElement content = scrollView.contentContainer;
+        content.Clear();
+
+        string currentCategory = null;
+        bool isFirstElement = true;
+        foreach (KeybindDefinitionAttribute definition in KeybindDefinitions.GetAll())
+        {
+            if (!definition.ShowInControlsMenu)
+                continue;
+            if (definition.Category != currentCategory)
+            {
+                MenuLabel label = new()
+                {
+                    name = $"{definition.Category.Replace(" ", "")}BindingsLabel",
+                    title = definition.Category
+                };
+                label.style.marginTop = isFirstElement ? 0 : 40;
+                content.Add(label);
+                currentCategory = definition.Category;
+                isFirstElement = false;
+            }
+
+            InputBindingFoldout foldout = new()
+            {
+                name = $"{definition.Id}BindingsFoldout",
+                text = definition.DisplayName,
+                InputName = definition.Id,
+                expanded = false
+            };
+            foldout.style.marginTop = 20;
+            content.Add(foldout);
         }
     }
 }

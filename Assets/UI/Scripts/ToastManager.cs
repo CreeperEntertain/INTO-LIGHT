@@ -11,6 +11,7 @@ public static class ToastManager
     private const float LeftOffset = 20.0f;
     private const float TopOffset = 20.0f;
     private const float ShadowOffset = 2.0f;
+    private const float FontSize = 20.0f;
 
     private static readonly List<Toast> toasts = new();
 
@@ -168,7 +169,7 @@ public static class ToastManager
             container.style.opacity = 0;
         
             Label shadow = new(text) { pickingMode = PickingMode.Ignore };
-            shadow.style.fontSize = 24.0f;
+            shadow.style.fontSize = FontSize;
             shadow.style.position = Position.Absolute;
             shadow.style.left = ShadowOffset;
             shadow.style.top = ShadowOffset;
@@ -177,7 +178,7 @@ public static class ToastManager
             shadow.style.whiteSpace = WhiteSpace.Normal;
 
             Label label = new(text) { pickingMode = PickingMode.Ignore };
-            label.style.fontSize = 24.0f;
+            label.style.fontSize = FontSize;
             label.style.color = Color.white;
             label.style.unityFontStyleAndWeight = FontStyle.Bold;
             label.style.whiteSpace = WhiteSpace.Normal;
