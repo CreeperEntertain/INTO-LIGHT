@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [Serializable]
-public class ReleasableButtonInput : IDisposable
+public class ReleasableButtonInput : IPlayerInputRuntime
 {
     public string binding;
 

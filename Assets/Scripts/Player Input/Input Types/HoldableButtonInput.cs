@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [Serializable]
-public class HoldableButtonInput : IDisposable
+public class HoldableButtonInput : IPlayerInputRuntime
 {
     public string binding;
     [Min(0.0f)] public float pressTime;

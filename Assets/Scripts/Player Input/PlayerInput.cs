@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -234,6 +236,8 @@ public class PlayerInput : ScriptableObject
     public InputAction Pose4 { get; private set; }
 
 
+    private readonly List<IPlayerInputRuntime> runtimeInputs = new();
+
     public InputDevice ActiveDevice { get; private set; }
     public string ActiveDeviceName { get; private set; }
 
@@ -258,93 +262,83 @@ public class PlayerInput : ScriptableObject
 
     private void BuildActions()
     {
-        ResetKeybinds = new("Reset Keybinds", resetKeybinds);
-        SaveKeybinds = new("Save Keybinds", saveKeybinds);
-
-        Pause = new("Pause", pauseBindings);
-        MoveCursor = new("Move Cursor", moveCursorBindings);
-        Scroll = new("Scroll", scrollBindings);
-        MenuSelect = new("Menu Select", menuSelectBindings);
-        MenuBack = new("Menu Back", menuBackBindings);
-        MenuContext = new("Menu Context", menuContextBindings);
-
-        Move = new("Move", moveBindings);
-        Jump = CreateButton("Jump", jumpBindings);
-        MoveCamera = new("Move Camera", moveCamera);
-        HandMode = CreateButton("Hand Mode", handModeBindings);
-        
-        MoveHand = new("Move Hand", moveHand);
-        ResetMotionCalibration = new("Reset Motion Calibration", resetMotionCalibration);
-
-        Grab = CreateButton("Grab", grabBindings);
-        Pose1 = CreateButton("Pose 1", pose1Bindings);
-        Pose2 = CreateButton("Pose 2", pose2Bindings);
-        Pose3 = CreateButton("Pose 3", pose3Bindings);
-        Pose4 = CreateButton("Pose 4", pose4Bindings);
+        runtimeInputs.Clear();
+        foreach (KeybindDefinitionAttribute definition in KeybindDefinitions.GetAll())
+        {
+            if (!KeybindDefinitions.TryGetField(definition.Id, out FieldInfo field))
+                throw new InvalidOperationException($"No serialized field found for keybind '{definition.Id}'.");
+            
+            PropertyInfo property = typeof(PlayerInput).GetProperty(definition.Id, BindingFlags.Instance | BindingFlags.Public);
+            MethodInfo setter = (property?.GetSetMethod(true)) ?? throw new InvalidOperationException($"No writable runtime property found for keybind '{definition.Id}'.");
+            Type runtimeType = property.PropertyType;
+            if (runtimeType != typeof(InputAction) && !typeof(IPlayerInputRuntime).IsAssignableFrom(runtimeType))
+                throw new InvalidOperationException($"Runtime type '{runtimeType.Name}' must implement IPlayerInputRuntime.");
+            
+            object runtimeInput = CreateRuntimeInput(definition.Id, field, runtimeType);
+            IPlayerInputRuntime lifecycle = runtimeInput switch
+            {
+                InputAction action => new InputActionRuntime(action),
+                IPlayerInputRuntime input => input,
+                _ => throw new InvalidOperationException($"Unsupported runtime input for '{definition.Id}'.")
+            };
+            setter.Invoke(this, new object[] { runtimeInput });
+            runtimeInputs.Add(lifecycle);
+        }
     }
 
-    private static InputAction CreateButton(string name, string[] paths)
+    private object CreateRuntimeInput(string id, FieldInfo serializedField, Type runtimeType)
     {
-        InputAction action = new(name, InputActionType.Button);
-        if (paths != null)
-            foreach (string path in paths)
-                if (!string.IsNullOrWhiteSpace(path))
-                    action.AddBinding(path);
-        return action;
+        string inputName = NicifyInputId(id);
+        object sources = serializedField.GetValue(this);
+        if (runtimeType == typeof(InputAction))
+        {
+            if (serializedField.FieldType != typeof(string[]))
+                throw new InvalidOperationException($"InputAction property '{id}' requires a string[] field.");
+            
+            InputAction action = new(inputName, InputActionType.Button);
+            if (sources is string[] paths)
+                foreach (string path in paths)
+                    if (!string.IsNullOrWhiteSpace(path))
+                        action.AddBinding(path);
+            return action;
+        }
+
+        ConstructorInfo constructor = runtimeType.GetConstructor(new[] { typeof(string), serializedField.FieldType });
+        if (constructor == null)
+            throw new InvalidOperationException($"Runtime type '{runtimeType.Name}' requires a public constructor with parameters (string, {serializedField.FieldType.Name}).");
+        return constructor.Invoke(new object[] { inputName, sources });
+    }
+
+    private static string NicifyInputId(string id)
+    {
+        StringBuilder result = new(id.Length + 4);
+        for (int i = 0; i < id.Length; i++)
+        {
+            char current = id[i];
+            if (i > 0)
+            {
+                char previous = id[i - 1];
+                if (
+                    (char.IsUpper(current) && char.IsLower(previous)) ||
+                    (char.IsDigit(current) && !char.IsDigit(previous))
+                )
+                    result.Append(' ');
+            }
+            result.Append(current);
+        }
+        return result.ToString();
     }
 
     private void EnableActions()
     {
-        ResetKeybinds.Enable();
-        SaveKeybinds.Enable();
-
-        Pause.Enable();
-        MoveCursor.Enable();
-        Scroll.Enable();
-        MenuSelect.Enable();
-        MenuBack.Enable();
-        MenuContext.Enable();
-
-        Move.Enable();
-        Jump.Enable();
-        MoveCamera.Enable();
-        HandMode.Enable();
-
-        MoveHand.Enable();
-        ResetMotionCalibration.Enable();
-
-        Grab.Enable();
-        Pose1.Enable();
-        Pose2.Enable();
-        Pose3.Enable();
-        Pose4.Enable();
+        foreach (IPlayerInputRuntime input in runtimeInputs)
+            input.Enable();
     }
 
     private void DisableActions()
     {
-        ResetKeybinds?.Disable();
-        SaveKeybinds?.Disable();
-
-        Pause?.Disable();
-        MoveCursor?.Disable();
-        Scroll?.Disable();
-        MenuSelect?.Disable();
-        MenuBack?.Disable();
-        MenuContext?.Disable();
-
-        Move?.Disable();
-        Jump?.Disable();
-        MoveCamera?.Disable();
-        HandMode?.Disable();
-
-        MoveHand?.Disable();
-        ResetMotionCalibration?.Disable();
-
-        Grab?.Disable();
-        Pose1?.Disable();
-        Pose2?.Disable();
-        Pose3?.Disable();
-        Pose4?.Disable();
+        foreach (IPlayerInputRuntime input in runtimeInputs)
+            input.Disable();
     }
 
     public void SetActionsEnabled(bool enabled)
@@ -357,37 +351,9 @@ public class PlayerInput : ScriptableObject
 
     private void DisableAndDisposeActions()
     {
-        ResetKeybinds?.Dispose();
-        SaveKeybinds?.Dispose();
-
-        Pause?.Dispose();
-        MoveCursor?.Dispose();
-        Scroll?.Dispose();
-        MenuSelect?.Dispose();
-        MenuBack?.Dispose();
-        MenuContext?.Dispose();
-
-        Move?.Dispose();
-        DisposeAction(Jump);
-        MoveCamera?.Dispose();
-        DisposeAction(HandMode);
-
-        MoveHand?.Dispose();
-        ResetMotionCalibration?.Dispose();
-
-        DisposeAction(Grab);
-        DisposeAction(Pose1);
-        DisposeAction(Pose2);
-        DisposeAction(Pose3);
-        DisposeAction(Pose4);
-    }
-
-    private static void DisposeAction(InputAction action)
-    {
-        if (action == null)
-            return;
-        action.Disable();
-        action.Dispose();
+        foreach (IPlayerInputRuntime input in runtimeInputs)
+            input.Dispose();
+        runtimeInputs.Clear();
     }
 
     private void OnInputEvent(InputEventPtr eventPtr, InputDevice device)
@@ -458,5 +424,29 @@ public class PlayerInput : ScriptableObject
             if (data != null)
                 InputBindingIconResolver.Resolve(data, inputIconLibrary);
         return result;
+    }
+
+
+
+    private sealed class InputActionRuntime : IPlayerInputRuntime
+    {
+        private readonly InputAction action;
+
+        public InputActionRuntime(InputAction action)
+        {
+            this.action = action;
+        }
+
+        public void Enable()
+            => action.Enable();
+        
+        public void Disable()
+            => action.Disable();
+        
+        public void Dispose()
+        {
+            action.Disable();
+            action.Dispose();
+        }
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class Vector3Input : IDisposable
+public class Vector3Input : IPlayerInputRuntime
 {
     public enum SourceMode
     {
