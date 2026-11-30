@@ -11,6 +11,6 @@
             <DropdownSelector name="BindingSelector" style="flex-grow: 1; min-width: 0;" />
         </ui:VisualElement>
         <ui:VisualElement name="ControlFields" style="flex-direction: row; flex-wrap: nowrap; align-items: flex-end; flex-grow: 1; min-width: 0; margin-left: 10px;" />
-        <ui:Button name="RecordButton" text="Record" class="popup-box__button" style="width: 100px; flex-shrink: 0; margin-left: 10px; margin-top: 0px;" />
+        <ui:Button name="RecordButton" text="Record" class="popup-box__button" style="width: 100px; flex-shrink: 0; margin-left: 10px; margin-top: 0px; margin-bottom: 2px; align-self: flex-end;" />
     </ui:VisualElement>
 </ui:UXML>
