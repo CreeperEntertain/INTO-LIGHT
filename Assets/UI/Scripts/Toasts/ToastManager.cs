@@ -18,9 +18,20 @@ public static class ToastManager
     private static GameObject host;
     private static UIDocument document;
     private static VisualElement root;
+    private static PanelSettings panelSettings;
 
     private static bool IsInitialized
         => host != null && document != null && root != null;
+    
+    public static void Initialize(PanelSettings settings)
+    {
+        if (settings == null)
+        {
+            Debug.LogError("ToastManager requires PanelSettings.");
+            return;
+        }
+        panelSettings = settings;
+    }
 
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -32,6 +43,7 @@ public static class ToastManager
         host = null;
         document = null;
         root = null;
+        panelSettings = null;
     }
 
     public static void Show(string text, float seconds)
@@ -40,7 +52,7 @@ public static class ToastManager
             return;
         if (!EnsureInitialized())
         {
-            Debug.LogError("ToastManager could not find PanelSettings.");
+            Debug.LogError("ToastManager has not been initialized with PanelSettings.");
             return;
         }
 
@@ -57,29 +69,14 @@ public static class ToastManager
     {
         if (IsInitialized)
             return true;
-        
-        PanelSettings settings = null;
-        UIDocument[] documents = Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
-        foreach (UIDocument existingDocument in documents)
-            if (existingDocument.panelSettings != null)
-            {
-                settings = existingDocument.panelSettings;
-                break;
-            }
-        if (settings == null)
-        {
-            PanelSettings[] settingsAssets = Resources.FindObjectsOfTypeAll<PanelSettings>();
-            if (settingsAssets.Length > 0)
-                settings = settingsAssets[0];
-        }
-        if (settings == null)
+        if (panelSettings == null)
             return false;
-        
+
         host = new GameObject("Toast UI");
         Object.DontDestroyOnLoad(host);
 
         document = host.AddComponent<UIDocument>();
-        document.panelSettings = settings;
+        document.panelSettings = panelSettings;
         document.sortingOrder = SortingOrder;
 
         root = document.rootVisualElement;
