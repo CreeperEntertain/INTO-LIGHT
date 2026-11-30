@@ -28,6 +28,7 @@ internal sealed class KeybindInputRecorder : IDisposable
     }
 
     private readonly string deviceType;
+    private readonly bool requiresSequentialInputs;
     private readonly List<ControlField> fields;
     private readonly Action<ControlField, string> onCapture;
     private readonly Action onFinished;
@@ -49,6 +50,7 @@ internal sealed class KeybindInputRecorder : IDisposable
         this.fields = fields;
         this.onCapture = onCapture;
         this.onFinished = onFinished;
+        requiresSequentialInputs = fields.Count > 1;
         targetCount = fields.Count;
     }
 
@@ -122,7 +124,7 @@ internal sealed class KeybindInputRecorder : IDisposable
     {
         if (!isRecording)
             return;
-        if (capturedCount > 0 && Time.unscaledTime >= nextInputDeadline)
+        if (requiresSequentialInputs && capturedCount > 0 && Time.unscaledTime >= nextInputDeadline)
         {
             Finish();
             return;
@@ -169,6 +171,8 @@ internal sealed class KeybindInputRecorder : IDisposable
         }
         else if (tracked.IsMouseMovement && tracked.Control is AxisControl axis)
             detected = Mathf.Abs(axis.ReadValue() - tracked.InitialAxis) >= MouseMovementThreshold;
+        else if (tracked.Control is ButtonControl button)
+            detected = button.wasPressedThisFrame;
         else
         {
             bool actuated = tracked.Control.IsActuated(ButtonPressThreshold);
@@ -191,7 +195,7 @@ internal sealed class KeybindInputRecorder : IDisposable
 
         onCapture?.Invoke(fields[capturedCount], option.Label);
         capturedCount++;
-        if (capturedCount != targetCount)
+        if (!requiresSequentialInputs || capturedCount >= targetCount)
         {
             Finish();
             return;
