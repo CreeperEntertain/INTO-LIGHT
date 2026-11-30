@@ -40,7 +40,7 @@ internal static class KeybindControlOptionBuilder
             {
                 if (control == device || !MatchesControlKind(control, kind))
                     continue;
-                if (device is Mouse mouse && control == mouse.scroll)
+                if (device is Mouse mouse && (control == mouse.scroll || control.name == "press"))
                     continue;
                 AddControlOption(controls, GetControlLabel(control), GetBindingPath(control, deviceType));
             }
@@ -112,6 +112,8 @@ internal static class KeybindControlOptionBuilder
                     continue;
                 string path = string.IsNullOrWhiteSpace(parentPath)
                     ? item.name : $"{parentPath}/{item.name}";
+                if (deviceType == "Mouse" && string.Equals(path, "press", StringComparison.OrdinalIgnoreCase))
+                    continue;
                 if (IsSelectableLayout(item.layout, kind))
                     AddControlOption(controls, GetLayoutControlLabel(deviceType, path), $"<{deviceType}>/{path}");
                 if (!string.IsNullOrWhiteSpace(item.layout))
@@ -167,17 +169,10 @@ internal static class KeybindControlOptionBuilder
     
     internal static string GetControlLabel(InputControl control)
     {
-        string path = control.path;
-        int separator = path.IndexOf('>');
-        if (separator >= 0)
-            path = path.Substring(separator + 1);
-        else
-        {
-            separator = path.IndexOf('/');
-            if (separator >= 0)
-                path = path.Substring(separator + 1);
-        }
-        return HumanizeControlName(path.Trim('/').Replace('/', ' '));
+        string label = control.displayName;
+        if (string.IsNullOrWhiteSpace(label) || string.Equals(label, control.name, StringComparison.OrdinalIgnoreCase))
+            label = control.name;
+        return HumanizeControlName(label);
     }
 
     internal static string HumanizeControlName(string value)
