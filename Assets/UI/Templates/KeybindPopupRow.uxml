@@ -6,7 +6,7 @@
     xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd"
 >
     <ui:VisualElement name="BindingRow" style="flex-direction: row; align-items: center; width: 100%; margin-bottom: 8px;">
-        <ui:VisualElement name="DeviceField" style="flex-direction: column; width: 125px; flex-shrink: 0;">
+        <ui:VisualElement name="DeviceField" style="flex-direction: column; width: 200px; flex-shrink: 0;">
             <ui:Label text="Device" style="color: white; font-size: 16px; margin-bottom: 4px;" />
             <DropdownSelector name="BindingSelector" style="flex-grow: 1; min-width: 0;" />
         </ui:VisualElement>

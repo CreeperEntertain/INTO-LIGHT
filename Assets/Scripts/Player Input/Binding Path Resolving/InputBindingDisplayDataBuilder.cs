@@ -9,12 +9,8 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (ReleasableButtonInput binding in bindings)
-        {
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(binding?.binding);
-            if (data != null)
-                result.Add(data);
-        }
+        for (int i = 0; i < bindings.Length; i++)
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(bindings[i]?.binding), i);
         return result.ToArray();
     }
 
@@ -23,12 +19,8 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (HoldableButtonInput binding in bindings)
-        {
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(binding?.binding);
-            if (data != null)
-                result.Add(data);
-        }
+        for (int i = 0; i < bindings.Length; i++)
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(bindings[i]?.binding), i);
         return result.ToArray();
     }
 
@@ -37,12 +29,8 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (string binding in bindings)
-        {
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(binding);
-            if (data != null)
-                result.Add(data);
-        }
+        for (int i = 0; i < bindings.Length; i++)
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(bindings[i]), i);
         return result.ToArray();
     }
 
@@ -51,23 +39,24 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (Vector2Input.Source source in bindings)
+        for (int i = 0; i < bindings.Length; i++)
         {
+            Vector2Input.Source source = bindings[i];
             if (source == null)
                 continue;
             if (source.mode == Vector2Input.SourceMode.Tilt)
             {
-                result.Add(new()
+                AddIndexedDisplayData(result, new()
                 {
                     ControlName = "Motion",
                     VisualType = InputBindingVisualType.Icon,
                     IconName = "motion-tilt"
-                });
+                }, i);
                 continue;
             }
             if (source.useComposite)
             {
-                result.Add(CreateCompositeDisplayData(
+                AddIndexedDisplayData(result, CreateCompositeDisplayData(
                     new[]
                     {
                         source.up,
@@ -76,13 +65,11 @@ public static class InputBindingDisplayDataBuilder
                         source.right
                     },
                     InputBindingVisualType.IconCluster4
-                ));
+                ), i);
                 continue;
             }
 
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(source.binding);
-            if (data != null)
-                result.Add(data);
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(source.binding), i);
         }
         return result.ToArray();
     }
@@ -92,23 +79,24 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (Vector3Input.Source source in bindings)
+        for (int i = 0; i < bindings.Length; i++)
         {
+            Vector3Input.Source source = bindings[i];
             if (source == null)
                 continue;
             if (source.mode == Vector3Input.SourceMode.Tilt)
             {
-                result.Add(new()
+                AddIndexedDisplayData(result, new()
                 {
                     ControlName = "Motion",
                     VisualType = InputBindingVisualType.Icon,
                     IconName = "motion-tilt"
-                });
+                }, i);
                 continue;
             }
             if (source.useComposite)
             {
-                result.Add(CreateCompositeDisplayData(
+                AddIndexedDisplayData(result, CreateCompositeDisplayData(
                     new[]
                     {
                         source.up,
@@ -119,18 +107,23 @@ public static class InputBindingDisplayDataBuilder
                         source.backward
                     },
                     InputBindingVisualType.IconCluster6
-                ));
+                ), i);
                 continue;
             }
 
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(source.binding);
-            if (data != null)
-                result.Add(data);
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(source.binding), i);
         }
         return result.ToArray();
     }
 
 
+
+    private static InputBindingDisplayData CreateUnmappedDisplayData()
+        => new()
+        {
+            ControlName = "UNMAPPED",
+            VisualType = InputBindingVisualType.None
+        };
 
     private static InputBindingDisplayData CreateCompositeDisplayData(string[] bindings, InputBindingVisualType visualType)
     {
@@ -142,7 +135,7 @@ public static class InputBindingDisplayDataBuilder
                 break;
             }
         if (!hasBinding)
-            return null;
+            return CreateUnmappedDisplayData();
             
         string[] iconNames = new string[bindings.Length];
         for (int i = 0; i < bindings.Length; i++)
@@ -158,7 +151,7 @@ public static class InputBindingDisplayDataBuilder
     private static InputBindingDisplayData CreateSingleBindingDisplayData(string binding)
     {
         if (!TryParseBindingPath(binding, out string device, out string control))
-            return null;
+            return CreateUnmappedDisplayData();
         return new()
         {
             ControlName = InputNameUtility.GetDeviceDisplayName(device),
@@ -252,5 +245,13 @@ public static class InputBindingDisplayDataBuilder
             result.Append(char.ToLowerInvariant(character));
         }
         return result.ToString().Trim('-');
+    }
+
+    private static void AddIndexedDisplayData(List<InputBindingDisplayData> result, InputBindingDisplayData data, int bindingIndex)
+    {
+        if (data == null)
+            return;
+        data.BindingIndex = bindingIndex;
+        result.Add(data);
     }
 }

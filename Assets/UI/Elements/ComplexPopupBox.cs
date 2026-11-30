@@ -1,3 +1,4 @@
+using System;
 using UnityEngine.UIElements;
 
 [UxmlElement]
@@ -12,6 +13,7 @@ public partial class ComplexPopupBox : VisualElement
 
     public VisualElement Content => content;
     public bool IsOpen => style.display == DisplayStyle.Flex;
+    public Action OnClosed { get; set; }
 
     public ComplexPopupBox()
     {
@@ -40,6 +42,16 @@ public partial class ComplexPopupBox : VisualElement
         popupPanel.Add(buttonContainer);
 
         style.display = DisplayStyle.None;
+    }
+
+    public void SetButtonEnabled(string buttonText, bool enabled)
+    {
+        foreach (VisualElement child in buttonContainer.Children())
+            if (child is Button button && button.text == buttonText)
+            {
+                button.SetEnabled(enabled);
+                return;
+            }
     }
 
     public void Show(string title, string description, params PopupButton[] buttons)
@@ -100,7 +112,12 @@ public partial class ComplexPopupBox : VisualElement
     }
 
     public void Hide()
-        => style.display = DisplayStyle.None;
+    {
+        style.display = DisplayStyle.None;
+        Action callback = OnClosed;
+        OnClosed = null;
+        callback?.Invoke();
+    }
     
     private void OnOverlayClicked(ClickEvent evt)
     {

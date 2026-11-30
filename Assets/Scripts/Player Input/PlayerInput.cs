@@ -286,6 +286,40 @@ public class PlayerInput : ScriptableObject
         Pose4.Enable();
     }
 
+    private void DisableActions()
+    {
+        ResetKeybinds?.Disable();
+
+        Pause?.Disable();
+        MoveCursor?.Disable();
+        Scroll?.Disable();
+        MenuSelect?.Disable();
+        MenuBack?.Disable();
+        MenuContext?.Disable();
+
+        Move?.Disable();
+        Jump?.Disable();
+        MoveCamera?.Disable();
+        HandMode?.Disable();
+
+        MoveHand?.Disable();
+        ResetMotionCalibration?.Disable();
+
+        Grab?.Disable();
+        Pose1?.Disable();
+        Pose2?.Disable();
+        Pose3?.Disable();
+        Pose4?.Disable();
+    }
+
+    public void SetActionsEnabled(bool enabled)
+    {
+        if (enabled)
+            EnableActions();
+        else
+            DisableActions();
+    }
+
     private void DisableAndDisposeActions()
     {
         ResetKeybinds?.Dispose();

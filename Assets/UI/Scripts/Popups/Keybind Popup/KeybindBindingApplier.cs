@@ -11,6 +11,7 @@ internal static class KeybindBindingApplier
     {
         if (selectedType == "Scroll" || selectedType == "Motion")
             return ApplyDeviceType(keybinds, inputName, bindingIndex, selectedType);
+            
         Array bindings = GetBindings(keybinds, inputName);
         if (
             bindings == null ||
@@ -18,9 +19,11 @@ internal static class KeybindBindingApplier
             fields == null || fields.Count == 0
         )
             return false;
+
         object entry = bindings.GetValue(bindingIndex);
         if (entry == null)
             return false;
+
         List<string> selectedPaths = new();
         foreach (ControlField field in fields)
         {
@@ -63,6 +66,7 @@ internal static class KeybindBindingApplier
         }
         else if (!SetMember(entry, "binding", selectedPaths[0] ?? string.Empty))
             return false;
+
         bindings.SetValue(entry, bindingIndex);
         return true;
     }
@@ -76,10 +80,12 @@ internal static class KeybindBindingApplier
         object entry = bindings.GetValue(bindingIndex);
         if (entry == null || (entry is not Vector2Input.Source && entry is not Vector3Input.Source))
             return false;
+
         string mode = selectedType == "Scroll"
             ? "Scroll" : "Tilt";
         if (!SetEnumMember(entry, "mode", mode))
             return false;
+
         SetMember(entry, "useComposite", false);
         SetMember(entry, "binding", selectedType == "Scroll" ? "<Mouse>/scroll" : string.Empty);
         ClearCompositeMembers(entry);

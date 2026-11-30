@@ -6,7 +6,8 @@ public enum InputBindingVisualType
 {
     Icon,
     IconCluster4,
-    IconCluster6
+    IconCluster6,
+    None
 }
 
 public class InputBindingDisplayData
@@ -18,6 +19,7 @@ public class InputBindingDisplayData
     public UnityEngine.Object Icon { get; set; }
     public UnityEngine.Object EmptyIcon { get; set; }
     public UnityEngine.Object[] Icons { get; set; } = Array.Empty<Texture2D>();
+    public int BindingIndex { get; set; }
 }
 
 [UxmlElement]
@@ -64,12 +66,12 @@ public partial class InputBindingButton : Button
             case InputBindingVisualType.IconCluster6:
                 CreateIconCluster6(data.Icons);
                 break;
+            case InputBindingVisualType.None:
+                break;
         }
     }
 
-    private void CreateIconCluster4(
-        UnityEngine.Object[] icons,
-        UnityEngine.Object emptyIcon)
+    private void CreateIconCluster4( UnityEngine.Object[] icons, UnityEngine.Object emptyIcon)
     {
         VisualElement cluster = CreateIconCluster();
 

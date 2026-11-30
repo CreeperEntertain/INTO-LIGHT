@@ -57,12 +57,16 @@ public partial class InputBindingFoldout : MenuFoldout
             if (binding == null)
                 continue;
 
+            VisualElement row = new();
+            row.AddToClassList("input-binding-row");
+
             InputBindingButton button = new();
+            button.AddToClassList("input-binding-display-button");
             button.SetDisplayData(binding);
 
             PlayerInput capturedInput = playerInput;
             string capturedInputName = inputName;
-            int capturedIndex = i;
+            int capturedIndex = binding.BindingIndex;
             string capturedTitle = binding.ControlName;
 
             button.clicked += () => KeybindPopupController.Show(
@@ -75,7 +79,71 @@ public partial class InputBindingFoldout : MenuFoldout
                 RefreshBindings
             );
 
-            contentContainer.Add(button);
+            Button deleteButton = CreateDeleteButton();
+            deleteButton.tooltip = "Delete binding";
+
+            deleteButton.clicked += () => PopupManager.Show(
+                $"delete-binding-{KeybindPopupController.Normalize(capturedInputName)}-{capturedIndex}",
+                "Delete Binding",
+                "Are you sure you want to delete this input binding?",
+                new PopupButton("Confirm", () =>
+                {
+                    if (KeybindPopupController.RemoveBinding(capturedInput, capturedInputName, capturedIndex))
+                        RefreshBindings();
+                }),
+                new PopupButton("Cancel", null)
+            );
+
+            row.Add(button);
+            row.Add(deleteButton);
+            contentContainer.Add(row);
         }
+
+        Button addButton = CreateAddButton();
+        addButton.tooltip = "Add binding";
+        PlayerInput addInput = playerInput;
+        string addInputName = inputName;
+        addButton.clicked += () =>
+        {
+            if (KeybindPopupController.AddBindings(addInput, addInputName))
+                RefreshBindings();
+        };
+        contentContainer.Add(addButton);
+    }
+
+    private static Button CreateAddButton()
+    {
+        Button button = new();
+        button.AddToClassList("input-binding-button");
+        button.AddToClassList("input-binding-add-button");
+
+        VisualElement icon = new();
+        icon.AddToClassList("input-binding-add-button__icon");
+        button.Add(icon);
+
+        VisualElement outline = new();
+        outline.AddToClassList("input-binding-button__outline");
+        outline.pickingMode = PickingMode.Ignore;
+        button.Add(outline);
+
+        return button;
+    }
+
+    private static Button CreateDeleteButton()
+    {
+        Button button = new();
+        button.AddToClassList("input-binding-button");
+        button.AddToClassList("input-binding-delete-button");
+
+        VisualElement icon = new();
+        icon.AddToClassList("input-binding-delete-button__icon");
+        button.Add(icon);
+
+        VisualElement outline = new();
+        outline.AddToClassList("input-binding-button__outline");
+        outline.pickingMode = PickingMode.Ignore;
+        button.Add(outline);
+
+        return button;
     }
 }

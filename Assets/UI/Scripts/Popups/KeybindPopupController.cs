@@ -11,9 +11,8 @@ using static KeybindPopupControlFieldBuilder;
 
 public static class KeybindPopupController
 {
-    internal static Array GetBindings(PlayerInput keybinds, string inputName)
-    {
-        string fieldName = Normalize(inputName) switch
+    private static string GetBindingFieldName(string inputName)
+        => Normalize(inputName) switch
         {
             "resetkeybinds" => "resetKeybinds",
             "pause" => "pauseBindings",
@@ -35,11 +34,79 @@ public static class KeybindPopupController
             "pose4" => "pose4Bindings",
             _ => null
         };
+
+    internal static Array GetBindings(PlayerInput keybinds, string inputName)
+    {
+        string fieldName = GetBindingFieldName(inputName);
         if (fieldName == null)
             return null;
 
         FieldInfo field = typeof(PlayerInput).GetField(fieldName, InstanceFields);
         return field != null ? field.GetValue(keybinds) as Array : null;
+    }
+
+    internal static bool AddBindings(PlayerInput keybinds, string inputName)
+    {
+        if (keybinds == null)
+            return false;
+        
+        string fieldName = GetBindingFieldName(inputName);
+        FieldInfo field = fieldName != null
+            ? typeof(PlayerInput).GetField(fieldName, InstanceFields) : null;
+        if (field == null || !field.FieldType.IsArray)
+            return false;
+        
+        Type elementType = field.FieldType.GetElementType();
+        if (elementType == null)
+            return false;
+        
+        Array bindings = field.GetValue(keybinds) as Array;
+        int count = bindings?.Length ?? 0;
+        object newBinding = elementType == typeof(string)
+            ? string.Empty : Activator.CreateInstance(elementType);
+        if (newBinding == null)
+            return false;
+        if (newBinding is HoldableButtonInput holdable && bindings != null)
+            for (int i = 0; i < bindings.Length; i++)
+                if (bindings.GetValue(i) is HoldableButtonInput existing)
+                {
+                    holdable.pressTime = existing.pressTime;
+                    break;
+                }
+        
+        Array expanded = Array.CreateInstance(elementType, count + 1);
+        if (bindings != null)
+            Array.Copy(bindings, expanded, count);
+        
+        expanded.SetValue(newBinding, count);
+        field.SetValue(keybinds, expanded);
+        keybinds.RebuildActions();
+        return true;
+    }
+
+    internal static bool RemoveBinding(PlayerInput keybinds, string inputName, int bindingIndex)
+    {
+        if (keybinds == null)
+            return false;
+        
+        Array bindings = GetBindings(keybinds, inputName);
+        string fieldName = GetBindingFieldName(inputName);
+        FieldInfo field = fieldName != null
+            ? typeof(PlayerInput).GetField(fieldName, InstanceFields) : null;
+        if (bindings == null || bindingIndex < 0 || bindingIndex >= bindings.Length || field == null)
+            return false;
+        
+        Array remaining = Array.CreateInstance(bindings.GetType().GetElementType(), bindings.Length - 1);
+        if (bindingIndex > 0)
+            Array.Copy(bindings, 0, remaining, 0, bindingIndex);
+        
+        int remainingAfter = bindings.Length - bindingIndex - 1;
+        if (remainingAfter > 0)
+            Array.Copy(bindings, bindingIndex + 1, remaining, bindingIndex, remainingAfter);
+        
+        field.SetValue(keybinds, remaining);
+        keybinds.RebuildActions();
+        return true;
     }
 
     public static void Show(
@@ -95,12 +162,60 @@ public static class KeybindPopupController
         List<ControlField> controlFields = new();
         selector.SetOptions(options, GetCurrentType(entry));
         RefreshControlFields(controlFieldsContainer, controlFields, selector.value, entry, true);
+        
         selector.RegisterValueChangedCallback(evt =>
         {
             RefreshControlFields(controlFieldsContainer, controlFields, evt.newValue, entry, false);
         });
+
         rows.Add(row);
+
         string popupId = $"keybind-{Normalize(inputName)}-{bindingIndex}";
+        KeybindInputRecorder recorder = null;
+
+        void SetRecordingState(bool recording)
+        {
+            keybinds.SetActionsEnabled(!recording);
+            selector.SetEnabled(!recording);
+            foreach (ControlField field in controlFields)
+                field.Selector.SetEnabled(!recording);
+            
+            recordButton.SetEnabled(!recording);
+            recordButton.text = recording ? "Listening..." : "Record";
+            PopupManager.SetComplexPopupButtonEnabled(popupId, "Confirm", !recording);
+        }
+
+        void StopRecording()
+        {
+            recorder?.Dispose();
+            recorder = null;
+            SetRecordingState(false);
+        }
+
+        recordButton.clicked += () =>
+        {
+            if (recorder != null)
+                return;
+            foreach (ControlField field in controlFields)
+                field.Selector.SetValueWithoutNotify("#");
+            
+            SetRecordingState(true);
+            recorder = new(
+                options,
+                entry,
+                controlFields,
+                deviceType =>
+                {
+                    selector.SetValueWithoutNotify(deviceType);
+                    RefreshControlFields(controlFieldsContainer, controlFields, deviceType, entry, false);
+                    SetRecordingState(true);
+                },
+                (field, label) => field.Selector.SetValueWithoutNotify(label),
+                StopRecording
+            );
+            recorder.Start();
+        };
+
         PopupManager.ShowComplex(
             popupId, title, content,
             new PopupButton("Confirm", () =>
@@ -114,6 +229,7 @@ public static class KeybindPopupController
             }),
             new PopupButton("Cancel", null)
         );
+        PopupManager.SetComplexPopupOnClosed(popupId, StopRecording);
     }
 
     public static string Normalize(string value)

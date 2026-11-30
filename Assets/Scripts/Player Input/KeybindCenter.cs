@@ -77,19 +77,22 @@ public class KeybindCenter : ScriptableObject
 
         HoldableButtonInput[] resetBindings = CloneHoldableBindings((HoldableButtonInput[])resetBindingsField.GetValue(target));
         object iconLibrary = iconLibraryField.GetValue(target);
-        string originalJson = JsonUtility.ToJson(target);
-        try
+        foreach (FieldInfo field in typeof(PlayerInput).GetFields(flags))
         {
-            string presetJson = JsonUtility.ToJson(preset);
-            JsonUtility.FromJsonOverwrite(presetJson, target);
-        }
-        catch (Exception exception)
-        {
-            JsonUtility.FromJsonOverwrite(originalJson, target);
-            resetBindingsField.SetValue(target, resetBindings);
-            iconLibraryField.SetValue(target, iconLibrary);
-            Debug.LogException(exception, this);
-            return false;
+            if (field.IsStatic || field.Name is "resetKeybinds" or "inputIconLibrary" || field.DeclaringType != typeof(PlayerInput))
+                continue;
+            
+            object value = field.GetValue(preset);
+            if (value is Array sourceArray)
+            {
+                Array clone = (Array)sourceArray.Clone();
+                for (int i = 0; i < clone.Length; i++)
+                    if (clone.GetValue(i) is object item && !item.GetType().IsValueType && item is not string)
+                        clone.SetValue(typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(item, null), i);
+                value = clone;
+            }
+
+            field.SetValue(target, value);
         }
 
         resetBindingsField.SetValue(target, resetBindings);

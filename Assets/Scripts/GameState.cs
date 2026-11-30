@@ -5,6 +5,9 @@ public static class GameState
     public static event Action<bool> MainMenuActiveStateChanged;
     public static event Action<bool> PauseStateChanged;
 
+    public static event Action AnyUiClosed;
+    public static event Action AllUisClosed;
+
 
     private static bool isMainMenuActive = false;
     private static bool isPaused = false;
@@ -20,6 +23,8 @@ public static class GameState
             return;
         isMainMenuActive = newState;
         MainMenuActiveStateChanged?.Invoke(isMainMenuActive);
+        AnyUiClosed?.Invoke();
+        HaveAllUisClosed();
     }
     public static void SetPaused(bool newState)
     {
@@ -27,10 +32,18 @@ public static class GameState
             return;
         isPaused = newState;
         PauseStateChanged?.Invoke(isPaused);
+        AnyUiClosed?.Invoke();
+        HaveAllUisClosed();
     }
 
 
 
     public static bool IsAnyUiOpen
         => IsPaused || IsMainMenuActive;
+
+    private static void HaveAllUisClosed()
+    {
+        if (!IsAnyUiOpen)
+            AllUisClosed?.Invoke();
+    }
 }

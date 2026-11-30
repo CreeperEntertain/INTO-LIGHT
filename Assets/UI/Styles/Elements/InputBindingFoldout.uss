@@ -10,3 +10,52 @@
     width: 100%;
     flex-shrink: 0;
 }
+
+.input-binding-foldout .input-binding-row {
+    width: 100%;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.input-binding-foldout .input-binding-display-button {
+    width: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.input-binding-foldout .input-binding-delete-button {
+    width: 60px;
+    min-width: 60px;
+    max-width: 60px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    align-self: stretch;
+
+    padding: 0;
+
+    justify-content: center;
+    align-items: center;
+}
+
+.input-binding-delete-button__icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    background-image: url("project://database/Assets/Textures/UI/Icons/User%20Feedback/delete.svg?fileID=21300000&guid=195dd43b6a5012c4e84a8fd7790ef813&type=3#delete");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.input-binding-foldout .input-binding-add-button {
+    justify-content: center;
+    align-items: center;
+}
+
+.input-binding-add-button__icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    background-image: url("project://database/Assets/Textures/UI/Icons/User%20Feedback/add.svg?fileID=21300000&guid=dc5c98c523a4a5544ba5ee5b94217a54&type=3#add");
+    -unity-background-scale-mode: scale-to-fit;
+}

@@ -13,6 +13,7 @@ public class ControlsMenuStateManager : MonoBehaviour
 
     private SideMenuManager sideMenuManager;
     private MenuButton controlsButton;
+    private VisualElement controlsRoot;
 
     private bool isOpen;
 
@@ -62,7 +63,7 @@ public class ControlsMenuStateManager : MonoBehaviour
             return;
         }
 
-        VisualElement controlsRoot = sideMenuManager.Show(controlsMenu);
+        controlsRoot = sideMenuManager.Show(controlsMenu);
         if (controlsRoot == null)
             return;
         
@@ -84,6 +85,7 @@ public class ControlsMenuStateManager : MonoBehaviour
         isOpen = false;
         if (sideMenuManager != null)
             sideMenuManager.Hide();
+        controlsRoot = null;
     }
 
 
@@ -111,6 +113,14 @@ public class ControlsMenuStateManager : MonoBehaviour
             return;
         }
         if (!keybindCenter.ApplyPreset(keybinds, defaultPreset))
+        {
             Debug.LogError("Failed to reset keybinds to default.", this);
+            return;
+        }
+        if (controlsRoot != null)
+        {
+            controlsRoot.Query<InputBindingFoldout>().ForEach(foldout => foldout.RefreshBindings());
+            controlsRoot.Q<InputDisplayLabel>("ResetKeybindsLabel")?.RefreshDisplay();
+        }
     }
 }
