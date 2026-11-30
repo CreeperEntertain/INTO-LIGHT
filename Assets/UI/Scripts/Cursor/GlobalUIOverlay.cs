@@ -13,13 +13,15 @@ public class GlobalUIOverlay : MonoBehaviour
     [SerializeField, Min(0.0f)] private float directionalScrollSpeed = 600.0f;
     [SerializeField, Min(0.0f)] private float wheelScrollSpeed = 5000.0f;
 
-    private const int VirtualPointerFingerId = 0;
-
     private readonly List<(IPanel panel, float sortingOrder)> targetPanels = new();
 
     private VisualElement marker;
     private Vector2 cursorPosition;
     private IPanel activePanel;
+    private IPanel pressedPanel;
+    private IPanel lastPointerPanel;
+    private Vector2 lastPanelPosition;
+    private bool pointerDown;
 
     public static bool Enabled { get; private set; } = false;
 
@@ -72,6 +74,11 @@ public class GlobalUIOverlay : MonoBehaviour
 
         Enabled = false;
         marker.style.display = DisplayStyle.None;
+
+        activePanel = null;
+        pressedPanel = null;
+        lastPointerPanel = null;
+        pointerDown = false;
     }
     
     private void Start()
@@ -110,7 +117,7 @@ public class GlobalUIOverlay : MonoBehaviour
             cursorPosition += directionalCursorSpeed * Time.unscaledDeltaTime * movement;
         else if (playerInput.MoveCursor.IsRelative)
             cursorPosition += movement;
-
+        
         cursorPosition.x = Mathf.Clamp(cursorPosition.x, 0.0f, Screen.width);
         cursorPosition.y = Mathf.Clamp(cursorPosition.y, 0.0f, Screen.height);
 
@@ -120,29 +127,72 @@ public class GlobalUIOverlay : MonoBehaviour
         marker.style.left = markerPosition.x - 12.0f;
         marker.style.top = markerPosition.y - 12.0f;
 
-        IPanel targetPanel = FindTargetPanel(screenPosition, out Vector2 panelPosition);
-        if (activePanel != targetPanel)
+        IPanel targetPanel = FindTargetPanel(screenPosition, out Vector2 targetPanelPosition);
+
+        bool selectHeld = playerInput.MenuSelect?.IsPressed() == true;
+        bool selectReleased = playerInput.MenuSelect?.WasPressedThisFrame() == true;
+        if (pointerDown)
         {
-            if (activePanel != null)
-                SendPointerMove(activePanel, new(-1.0f, -1.0f));
-            activePanel = targetPanel;
+            if (pressedPanel == null)
+            {
+                pointerDown = false;
+                lastPointerPanel = null;
+                return;
+            }
+
+            Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(pressedPanel, screenPosition);
+            SendPointerMove(pressedPanel, panelPosition, GetPointerDelta(pressedPanel, panelPosition));
+            if (!selectHeld)
+            {
+                SendPointerUp(pressedPanel, panelPosition);
+                pointerDown = false;
+                pressedPanel = null;
+                lastPointerPanel = null;
+                UpdateActivePanel(targetPanel, targetPanelPosition);
+            }
+            return;
         }
+
+        UpdateActivePanel(targetPanel, targetPanelPosition);
         if (activePanel == null)
             return;
         
-        SendPointerMove(activePanel, panelPosition);
-        HandleScroll(activePanel, panelPosition);
-        if (playerInput.MenuSelect?.WasPressedThisFrame() == true)
-            SendPointerClick(activePanel, panelPosition);
+        Vector2 activePosition = RuntimePanelUtils.ScreenToPanel(activePanel, screenPosition);
+        HandleScroll(activePanel, activePosition);
+        if (!selectHeld && !selectReleased)
+            return;
+        
+        SendPointerDown(activePanel, activePosition);
+        if (selectHeld)
+        {
+            pointerDown = true;
+            pressedPanel = activePanel;
+        }
+        else
+            SendPointerUp(activePanel, activePosition);
     }
 
     private void OnDisable()
     {
-        if (activePanel != null)
-            SendPointerMove(activePanel, new(-1.0f, -1.0f));
+        Disable();
+
         activePanel = null;
+        pressedPanel = null;
+        lastPointerPanel = null;
+        pointerDown = false;
+
         marker?.RemoveFromHierarchy();
         marker = null;
+    }
+
+
+    private void ReleaseVirtualMouse()
+    {
+        if (pointerDown && pressedPanel != null)
+            SendPointerUp(pressedPanel, new(-1.0f, -1.0f));
+        pointerDown = false;
+        pressedPanel = null;
+        lastPointerPanel = null;
     }
 
 
@@ -162,19 +212,28 @@ public class GlobalUIOverlay : MonoBehaviour
         return null;
     }
 
-    private static Touch CreateVirtualTouch(Vector2 position, TouchPhase phase)
-        => new()
+    private void UpdateActivePanel(IPanel targetPanel, Vector2 panelPosition)
+    {
+        if (activePanel != targetPanel)
         {
-            fingerId = VirtualPointerFingerId,
-            position = position,
-            rawPosition = position,
-            phase = phase,
-            deltaPosition = Vector2.zero,
-            deltaTime = Time.unscaledDeltaTime,
-            tapCount = 1,
-            pressure = 1.0f,
-            maximumPossiblePressure = 1.0f
-        };
+            if (activePanel != null)
+                SendPointerMove(activePanel, new(-1.0f, -1.0f), Vector2.zero);
+            activePanel = targetPanel;
+            lastPointerPanel = null;
+        }
+        if (activePanel == null)
+            return;
+        SendPointerMove(activePanel, panelPosition, GetPointerDelta(activePanel, panelPosition));
+    }
+
+    private Vector2 GetPointerDelta(IPanel panel, Vector2 position)
+    {
+        Vector2 delta = lastPointerPanel == panel
+            ? position - lastPanelPosition : Vector2.zero;
+        lastPointerPanel = panel;
+        lastPanelPosition = position;
+        return delta;
+    }
 
     private void HandleScroll(IPanel panel, Vector2 panelPosition)
     {
@@ -196,26 +255,41 @@ public class GlobalUIOverlay : MonoBehaviour
         scrollView.scrollOffset -= scroll * amount;
     }
 
-    private static void SendPointerMove(IPanel panel, Vector2 position)
-    {
-        if (!Enabled)
-            return;
+    private static Event CreateMouseEvent(EventType type, Vector2 position, Vector2 delta)
+        => new()
+        {
+            type = type,
+            mousePosition = position,
+            delta = delta,
+            button = 0,
+            clickCount = 1
+        };
 
-        Touch touch = CreateVirtualTouch(position, TouchPhase.Moved);
-        using (PointerMoveEvent pointerEvent = PointerMoveEvent.GetPooled(touch))
+    private static void SendPointerMove(IPanel panel, Vector2 position, Vector2 delta)
+    {
+        if (!Enabled || panel == null)
+            return;
+        Event mouseEvent = CreateMouseEvent(EventType.MouseMove, position, delta);
+        using (PointerMoveEvent pointerEvent = PointerMoveEvent.GetPooled(mouseEvent))
             panel.visualTree.SendEvent(pointerEvent);
     }
 
-    private static void SendPointerClick(IPanel panel, Vector2 position)
+    private static void SendPointerDown(IPanel panel, Vector2 position)
     {
-        if (!Enabled)
+        if (!Enabled || panel == null)
             return;
-        Touch touch = CreateVirtualTouch(position, TouchPhase.Began);
-        using (PointerDownEvent downEvent = PointerDownEvent.GetPooled(touch))
-            panel.visualTree.SendEvent(downEvent);
-        touch.phase = TouchPhase.Ended;
-        using (PointerUpEvent upEvent = PointerUpEvent.GetPooled(touch))
-            panel.visualTree.SendEvent(upEvent);
+        Event mouseEvent = CreateMouseEvent(EventType.MouseDown, position, Vector2.zero);
+        using (PointerDownEvent pointerEvent = PointerDownEvent.GetPooled(mouseEvent))
+            panel.visualTree.SendEvent(pointerEvent);
+    }
+
+    private static void SendPointerUp(IPanel panel, Vector2 position)
+    {
+        if (!Enabled || panel == null)
+            return;
+        Event mouseEvent = CreateMouseEvent(EventType.MouseUp, position, Vector2.zero);
+        using (PointerUpEvent pointerEvent = PointerUpEvent.GetPooled(mouseEvent))
+            panel.visualTree.SendEvent(pointerEvent);
     }
 
 
@@ -233,6 +307,13 @@ public class GlobalUIOverlay : MonoBehaviour
     {
         if (!Enabled)
             return;
+
+        ReleaseVirtualMouse();
+        if (activePanel != null)
+            SendPointerMove(activePanel, new(-1.0f, -1.0f), Vector2.zero);
+
+        activePanel = null;
+        lastPointerPanel = null;
         Enabled = false;
         if (marker != null)
             marker.style.display = DisplayStyle.None;
