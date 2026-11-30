@@ -41,8 +41,6 @@
     width: 32px;
     height: 32px;
     flex-shrink: 0;
-
-    background-image: url("project://database/Assets/Textures/UI/Icons/User%20Feedback/delete.svg?fileID=21300000&guid=195dd43b6a5012c4e84a8fd7790ef813&type=3#delete");
     -unity-background-scale-mode: scale-to-fit;
 }
 
@@ -55,7 +53,5 @@
     width: 32px;
     height: 32px;
     flex-shrink: 0;
-
-    background-image: url("project://database/Assets/Textures/UI/Icons/User%20Feedback/add.svg?fileID=21300000&guid=dc5c98c523a4a5544ba5ee5b94217a54&type=3#add");
     -unity-background-scale-mode: scale-to-fit;
 }
