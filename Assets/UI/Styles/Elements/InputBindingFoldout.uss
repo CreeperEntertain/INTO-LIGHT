@@ -24,7 +24,10 @@
 }
 
 .input-binding-foldout .input-binding-delete-button {
+    width: 60px;
     min-width: 60px;
+    max-width: 60px;
+    flex-grow: 0;
     flex-shrink: 0;
     align-self: stretch;
 

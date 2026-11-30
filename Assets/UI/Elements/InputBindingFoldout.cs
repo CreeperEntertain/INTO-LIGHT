@@ -115,11 +115,6 @@ public partial class InputBindingFoldout : MenuFoldout
         outline.pickingMode = PickingMode.Ignore;
         button.Add(outline);
 
-        button.RegisterCallback<GeometryChangedEvent>(evt =>
-        {
-            button.style.width = evt.newRect.height;
-        });
-
         return button;
     }
 }
