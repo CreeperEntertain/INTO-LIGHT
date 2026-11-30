@@ -9,12 +9,8 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (ReleasableButtonInput binding in bindings)
-        {
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(binding?.binding);
-            if (data != null)
-                result.Add(data);
-        }
+        for (int i = 0; i < bindings.Length; i++)
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(bindings[i]?.binding), i);
         return result.ToArray();
     }
 
@@ -23,12 +19,8 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (HoldableButtonInput binding in bindings)
-        {
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(binding?.binding);
-            if (data != null)
-                result.Add(data);
-        }
+        for (int i = 0; i < bindings.Length; i++)
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(bindings[i]?.binding), i);
         return result.ToArray();
     }
 
@@ -37,12 +29,8 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (string binding in bindings)
-        {
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(binding);
-            if (data != null)
-                result.Add(data);
-        }
+        for (int i = 0; i < bindings.Length; i++)
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(bindings[i]), i);
         return result.ToArray();
     }
 
@@ -252,5 +240,13 @@ public static class InputBindingDisplayDataBuilder
             result.Append(char.ToLowerInvariant(character));
         }
         return result.ToString().Trim('-');
+    }
+
+    private static void AddIndexedDisplayData(List<InputBindingDisplayData> result, InputBindingDisplayData data, int bindingIndex)
+    {
+        if (data == null)
+            return;
+        data.BindingIndex = bindingIndex;
+        result.Add(data);
     }
 }

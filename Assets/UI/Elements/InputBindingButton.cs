@@ -18,6 +18,7 @@ public class InputBindingDisplayData
     public UnityEngine.Object Icon { get; set; }
     public UnityEngine.Object EmptyIcon { get; set; }
     public UnityEngine.Object[] Icons { get; set; } = Array.Empty<Texture2D>();
+    public int BindingIndex { get; set; }
 }
 
 [UxmlElement]

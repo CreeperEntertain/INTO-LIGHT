@@ -57,12 +57,16 @@ public partial class InputBindingFoldout : MenuFoldout
             if (binding == null)
                 continue;
 
+            VisualElement row = new();
+            row.AddToClassList("input-binding-row");
+
             InputBindingButton button = new();
+            button.AddToClassList("input-binding-display-button");
             button.SetDisplayData(binding);
 
             PlayerInput capturedInput = playerInput;
             string capturedInputName = inputName;
-            int capturedIndex = i;
+            int capturedIndex = binding.BindingIndex;
             string capturedTitle = binding.ControlName;
 
             button.clicked += () => KeybindPopupController.Show(
@@ -75,7 +79,47 @@ public partial class InputBindingFoldout : MenuFoldout
                 RefreshBindings
             );
 
-            contentContainer.Add(button);
+            Button deleteButton = CreateDeleteButton();
+            deleteButton.tooltip = "Delete binding";
+
+            deleteButton.clicked += () => PopupManager.Show(
+                $"delete-binding-{KeybindPopupController.Normalize(capturedInputName)}-{capturedIndex}",
+                "Delete Binding",
+                "Are you sure you want to delete this input binding?",
+                new PopupButton("Confirm", () =>
+                {
+                    if (KeybindPopupController.RemoveBinding(capturedInput, capturedInputName, capturedIndex))
+                        RefreshBindings();
+                }),
+                new PopupButton("Cancel", null)
+            );
+
+            row.Add(button);
+            row.Add(deleteButton);
+            contentContainer.Add(row);
         }
+    }
+
+    private static Button CreateDeleteButton()
+    {
+        Button button = new();
+        button.AddToClassList("input-binding-button");
+        button.AddToClassList("input-binding-delete-button");
+
+        VisualElement icon = new();
+        icon.AddToClassList("input-binding-delete-button__icon");
+        button.Add(icon);
+
+        VisualElement outline = new();
+        outline.AddToClassList("input-binding-button__outline");
+        outline.pickingMode = PickingMode.Ignore;
+        button.Add(outline);
+
+        button.RegisterCallback<GeometryChangedEvent>(evt =>
+        {
+            button.style.width = evt.newRect.height;
+        });
+
+        return button;
     }
 }

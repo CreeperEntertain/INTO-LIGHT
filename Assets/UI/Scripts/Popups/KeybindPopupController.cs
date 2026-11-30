@@ -11,9 +11,8 @@ using static KeybindPopupControlFieldBuilder;
 
 public static class KeybindPopupController
 {
-    internal static Array GetBindings(PlayerInput keybinds, string inputName)
-    {
-        string fieldName = Normalize(inputName) switch
+    private static string GetBindingFieldName(string inputName)
+        => Normalize(inputName) switch
         {
             "resetkeybinds" => "resetKeybinds",
             "pause" => "pauseBindings",
@@ -35,11 +34,40 @@ public static class KeybindPopupController
             "pose4" => "pose4Bindings",
             _ => null
         };
+
+    internal static Array GetBindings(PlayerInput keybinds, string inputName)
+    {
+        string fieldName = GetBindingFieldName(inputName);
         if (fieldName == null)
             return null;
 
         FieldInfo field = typeof(PlayerInput).GetField(fieldName, InstanceFields);
         return field != null ? field.GetValue(keybinds) as Array : null;
+    }
+
+    internal static bool RemoveBinding(PlayerInput keybinds, string inputName, int bindingIndex)
+    {
+        if (keybinds == null)
+            return false;
+        
+        Array bindings = GetBindings(keybinds, inputName);
+        string fieldName = GetBindingFieldName(inputName);
+        FieldInfo field = fieldName != null
+            ? typeof(PlayerInput).GetField(fieldName, InstanceFields) : null;
+        if (bindings == null || bindingIndex < 0 || bindingIndex >= bindings.Length || field == null)
+            return false;
+        
+        Array remaining = Array.CreateInstance(bindings.GetType().GetElementType(), bindings.Length - 1);
+        if (bindingIndex > 0)
+            Array.Copy(bindings, 0, remaining, 0, bindingIndex);
+        
+        int remainingAfter = bindings.Length - bindingIndex - 1;
+        if (remainingAfter > 0)
+            Array.Copy(bindings, bindingIndex + 1, remaining, bindingIndex, remainingAfter);
+        
+        field.SetValue(keybinds, remaining);
+        keybinds.RebuildActions();
+        return true;
     }
 
     public static void Show(
