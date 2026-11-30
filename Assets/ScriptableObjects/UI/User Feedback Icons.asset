@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb4459cba7560b44cb1f34a0af81319a, type: 3}
+  m_Name: User Feedback Icons
+  m_EditorClassIdentifier: Assembly-CSharp::UserFeedbackIconLibrary
+  icons: []
+  vectorIcons:
+  - {fileID: 7388822144124034973, guid: dc5c98c523a4a5544ba5ee5b94217a54, type: 3}
+  - {fileID: 7388822144124034973, guid: 195dd43b6a5012c4e84a8fd7790ef813, type: 3}
+  - {fileID: 7388822144124034973, guid: e6f33baf393ea3842b561bc9457174cc, type: 3}
+  - {fileID: 7388822144124034973, guid: e34d5492c51f9ce4f9f1be53e7dc7213, type: 3}
