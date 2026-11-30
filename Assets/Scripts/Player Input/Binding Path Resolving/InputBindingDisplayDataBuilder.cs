@@ -177,6 +177,10 @@ public static class InputBindingDisplayDataBuilder
                 return "mouse-delta";
             if (control.Equals("scroll", StringComparison.OrdinalIgnoreCase))
                 return "mouse-scroll";
+            if (control.Equals("backButton", StringComparison.OrdinalIgnoreCase))
+                return "mouse-backward-button";
+            if (control.Equals("forwardButton", StringComparison.OrdinalIgnoreCase))
+                return "mouse-forward-button";
         }
         return CreateIconName(device, control);
     }
