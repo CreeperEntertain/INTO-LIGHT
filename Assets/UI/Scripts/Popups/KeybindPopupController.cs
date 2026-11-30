@@ -95,12 +95,47 @@ public static class KeybindPopupController
         List<ControlField> controlFields = new();
         selector.SetOptions(options, GetCurrentType(entry));
         RefreshControlFields(controlFieldsContainer, controlFields, selector.value, entry, true);
+        
         selector.RegisterValueChangedCallback(evt =>
         {
             RefreshControlFields(controlFieldsContainer, controlFields, evt.newValue, entry, false);
         });
+
         rows.Add(row);
+
         string popupId = $"keybind-{Normalize(inputName)}-{bindingIndex}";
+        KeybindInputRecorder recorder = null;
+
+        void SetRecordingState(bool recording)
+        {
+            selector.SetEnabled(!recording);
+            foreach (ControlField field in controlFields)
+                field.Selector.SetEnabled(!recording);
+            
+            recordButton.SetEnabled(!recording);
+            recordButton.text = recording ? "Listening..." : "Record";
+            PopupManager.SetComplexPopupButtonEnabled(popupId, "Confirm", !recording);
+        }
+
+        void StopRecording()
+        {
+            recorder?.Dispose();
+            recorder = null;
+            SetRecordingState(false);
+        }
+
+        recordButton.clicked += () =>
+        {
+            if (recorder != null)
+                return;
+            foreach (ControlField field in controlFields)
+                field.Selector.SetValueWithoutNotify("#+");
+            
+            SetRecordingState(true);
+            recorder = new(selector.value, controlFields, (field, label) => field.Selector.SetValueWithoutNotify(label), StopRecording);
+            recorder.Start();
+        };
+
         PopupManager.ShowComplex(
             popupId, title, content,
             new PopupButton("Confirm", () =>
@@ -114,6 +149,7 @@ public static class KeybindPopupController
             }),
             new PopupButton("Cancel", null)
         );
+        PopupManager.SetComplexPopupOnClosed(popupId, StopRecording);
     }
 
     public static string Normalize(string value)

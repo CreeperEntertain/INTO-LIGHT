@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -54,7 +55,7 @@ public static class PopupManager
     private static void CreateHost()
     {
         host = new("Popup UI");
-        Object.DontDestroyOnLoad(host);
+        UnityEngine.Object.DontDestroyOnLoad(host);
 
         document = host.AddComponent<UIDocument>();
         document.panelSettings = panelSettings;
@@ -88,7 +89,7 @@ public static class PopupManager
         if (IsInitialized)
             return true;
         if (host != null)
-            Object.Destroy(host);
+            UnityEngine.Object.Destroy(host);
 
         host = null;
         document = null;
@@ -170,5 +171,17 @@ public static class PopupManager
         complexPopups.Add(id, popup);
         root.Add(popup);
         return popup;
+    }
+    
+    public static void SetComplexPopupButtonEnabled(string id, string buttonText, bool enabled)
+    {
+        if (complexPopups.TryGetValue(id, out ComplexPopupBox popup))
+            popup.SetButtonEnabled(buttonText, enabled);
+    }
+
+    public static void SetComplexPopupOnClosed(string id, Action callback)
+    {
+        if (complexPopups.TryGetValue(id, out ComplexPopupBox popup))
+            popup.OnClosed = callback;
     }
 }

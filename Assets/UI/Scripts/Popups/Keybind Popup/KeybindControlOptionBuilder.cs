@@ -66,7 +66,7 @@ internal static class KeybindControlOptionBuilder
             _ => false
         };
     
-    private static string GetBindingPath(InputControl control, string deviceType)
+    internal static string GetBindingPath(InputControl control, string deviceType)
     {
         string path = control.path;
         string relativePath = path;
