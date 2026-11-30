@@ -39,23 +39,24 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (Vector2Input.Source source in bindings)
+        for (int i = 0; i < bindings.Length; i++)
         {
+            Vector2Input.Source source = bindings[i];
             if (source == null)
                 continue;
             if (source.mode == Vector2Input.SourceMode.Tilt)
             {
-                result.Add(new()
+                AddIndexedDisplayData(result, new()
                 {
                     ControlName = "Motion",
                     VisualType = InputBindingVisualType.Icon,
                     IconName = "motion-tilt"
-                });
+                }, i);
                 continue;
             }
             if (source.useComposite)
             {
-                result.Add(CreateCompositeDisplayData(
+                AddIndexedDisplayData(result, CreateCompositeDisplayData(
                     new[]
                     {
                         source.up,
@@ -64,13 +65,11 @@ public static class InputBindingDisplayDataBuilder
                         source.right
                     },
                     InputBindingVisualType.IconCluster4
-                ));
+                ), i);
                 continue;
             }
 
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(source.binding);
-            if (data != null)
-                result.Add(data);
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(source.binding), i);
         }
         return result.ToArray();
     }
@@ -80,23 +79,24 @@ public static class InputBindingDisplayDataBuilder
         List<InputBindingDisplayData> result = new();
         if (bindings == null)
             return result.ToArray();
-        foreach (Vector3Input.Source source in bindings)
+        for (int i = 0; i < bindings.Length; i++)
         {
+            Vector3Input.Source source = bindings[i];
             if (source == null)
                 continue;
             if (source.mode == Vector3Input.SourceMode.Tilt)
             {
-                result.Add(new()
+                AddIndexedDisplayData(result, new()
                 {
                     ControlName = "Motion",
                     VisualType = InputBindingVisualType.Icon,
                     IconName = "motion-tilt"
-                });
+                }, i);
                 continue;
             }
             if (source.useComposite)
             {
-                result.Add(CreateCompositeDisplayData(
+                AddIndexedDisplayData(result, CreateCompositeDisplayData(
                     new[]
                     {
                         source.up,
@@ -107,13 +107,11 @@ public static class InputBindingDisplayDataBuilder
                         source.backward
                     },
                     InputBindingVisualType.IconCluster6
-                ));
+                ), i);
                 continue;
             }
 
-            InputBindingDisplayData data = CreateSingleBindingDisplayData(source.binding);
-            if (data != null)
-                result.Add(data);
+            AddIndexedDisplayData(result, CreateSingleBindingDisplayData(source.binding), i);
         }
         return result.ToArray();
     }
