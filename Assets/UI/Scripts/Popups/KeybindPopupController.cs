@@ -79,7 +79,7 @@ public static class KeybindPopupController
             Array.Copy(bindings, expanded, count);
         
         expanded.SetValue(newBinding, count);
-        field.SetValue(newBinding, count);
+        field.SetValue(keybinds, expanded);
         keybinds.RebuildActions();
         return true;
     }
