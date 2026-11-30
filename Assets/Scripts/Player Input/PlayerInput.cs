@@ -260,6 +260,11 @@ public class PlayerInput : ScriptableObject
     }
 
 
+
+    // AAAAAALLLL the petty registration bullshit:
+
+
+
     private void BuildActions()
     {
         runtimeInputs.Clear();
