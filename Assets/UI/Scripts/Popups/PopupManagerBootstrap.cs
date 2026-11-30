@@ -18,7 +18,7 @@ public class PopupManagerBootstrap : MonoBehaviour
     private void OnDisable()
         => PopupManager.UnhandledPauseBinding -= HandleUnhandledPauseBinding;
 
-    private void Update()
+    private void LateUpdate()
     {
         if (keybinds != null && keybinds.Pause?.WasPressedThisFrame() == true)
                 PopupManager.HandlePauseBinding();
