@@ -67,9 +67,7 @@ public partial class InputBindingButton : Button
         }
     }
 
-    private void CreateIconCluster4(
-        UnityEngine.Object[] icons,
-        UnityEngine.Object emptyIcon)
+    private void CreateIconCluster4( UnityEngine.Object[] icons, UnityEngine.Object emptyIcon)
     {
         VisualElement cluster = CreateIconCluster();
 
