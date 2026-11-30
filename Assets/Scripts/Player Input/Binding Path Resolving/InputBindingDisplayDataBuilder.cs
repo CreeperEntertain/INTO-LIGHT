@@ -118,6 +118,13 @@ public static class InputBindingDisplayDataBuilder
 
 
 
+    private static InputBindingDisplayData CreateUnmappedDisplayData()
+        => new()
+        {
+            ControlName = "UNMAPPED",
+            VisualType = InputBindingVisualType.None
+        };
+
     private static InputBindingDisplayData CreateCompositeDisplayData(string[] bindings, InputBindingVisualType visualType)
     {
         bool hasBinding = false;
@@ -128,7 +135,7 @@ public static class InputBindingDisplayDataBuilder
                 break;
             }
         if (!hasBinding)
-            return null;
+            return CreateUnmappedDisplayData();
             
         string[] iconNames = new string[bindings.Length];
         for (int i = 0; i < bindings.Length; i++)
@@ -144,7 +151,7 @@ public static class InputBindingDisplayDataBuilder
     private static InputBindingDisplayData CreateSingleBindingDisplayData(string binding)
     {
         if (!TryParseBindingPath(binding, out string device, out string control))
-            return null;
+            return CreateUnmappedDisplayData();
         return new()
         {
             ControlName = InputNameUtility.GetDeviceDisplayName(device),

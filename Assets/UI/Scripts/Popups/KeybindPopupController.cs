@@ -45,6 +45,45 @@ public static class KeybindPopupController
         return field != null ? field.GetValue(keybinds) as Array : null;
     }
 
+    internal static bool AddBindings(PlayerInput keybinds, string inputName)
+    {
+        if (keybinds == null)
+            return false;
+        
+        string fieldName = GetBindingFieldName(inputName);
+        FieldInfo field = fieldName != null
+            ? typeof(PlayerInput).GetField(fieldName, InstanceFields) : null;
+        if (field == null || !field.FieldType.IsArray)
+            return false;
+        
+        Type elementType = field.FieldType.GetElementType();
+        if (elementType == null)
+            return false;
+        
+        Array bindings = field.GetValue(keybinds) as Array;
+        int count = bindings?.Length ?? 0;
+        object newBinding = elementType == typeof(string)
+            ? string.Empty : Activator.CreateInstance(elementType);
+        if (newBinding == null)
+            return false;
+        if (newBinding is HoldableButtonInput holdable && bindings != null)
+            for (int i = 0; i < bindings.Length; i++)
+                if (bindings.GetValue(i) is HoldableButtonInput existing)
+                {
+                    holdable.pressTime = existing.pressTime;
+                    break;
+                }
+        
+        Array expanded = Array.CreateInstance(elementType, count + 1);
+        if (bindings != null)
+            Array.Copy(bindings, expanded, count);
+        
+        expanded.SetValue(newBinding, count);
+        field.SetValue(newBinding, count);
+        keybinds.RebuildActions();
+        return true;
+    }
+
     internal static bool RemoveBinding(PlayerInput keybinds, string inputName, int bindingIndex)
     {
         if (keybinds == null)

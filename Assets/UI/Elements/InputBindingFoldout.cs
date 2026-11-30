@@ -98,6 +98,35 @@ public partial class InputBindingFoldout : MenuFoldout
             row.Add(deleteButton);
             contentContainer.Add(row);
         }
+
+        Button addButton = CreateAddButton();
+        addButton.tooltip = "Add binding";
+        PlayerInput addInput = playerInput;
+        string addInputName = inputName;
+        addButton.clicked += () =>
+        {
+            if (KeybindPopupController.AddBindings(addInput, addInputName))
+                RefreshBindings();
+        };
+        contentContainer.Add(addButton);
+    }
+
+    private static Button CreateAddButton()
+    {
+        Button button = new();
+        button.AddToClassList("input-binding-button");
+        button.AddToClassList("input-binding-add-button");
+
+        VisualElement icon = new();
+        icon.AddToClassList("input-binding-add-button__icon");
+        button.Add(icon);
+
+        VisualElement outline = new();
+        outline.AddToClassList("input-binding-button__outline");
+        outline.pickingMode = PickingMode.Ignore;
+        button.Add(outline);
+
+        return button;
     }
 
     private static Button CreateDeleteButton()

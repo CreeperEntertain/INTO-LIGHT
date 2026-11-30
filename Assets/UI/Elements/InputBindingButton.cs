@@ -6,7 +6,8 @@ public enum InputBindingVisualType
 {
     Icon,
     IconCluster4,
-    IconCluster6
+    IconCluster6,
+    None
 }
 
 public class InputBindingDisplayData
@@ -64,6 +65,8 @@ public partial class InputBindingButton : Button
                 break;
             case InputBindingVisualType.IconCluster6:
                 CreateIconCluster6(data.Icons);
+                break;
+            case InputBindingVisualType.None:
                 break;
         }
     }
