@@ -129,7 +129,7 @@ public static class KeybindPopupController
             if (recorder != null)
                 return;
             foreach (ControlField field in controlFields)
-                field.Selector.SetValueWithoutNotify("#+");
+                field.Selector.SetValueWithoutNotify("#");
             
             SetRecordingState(true);
             recorder = new(

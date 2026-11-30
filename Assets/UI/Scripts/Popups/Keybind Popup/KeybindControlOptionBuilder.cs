@@ -40,6 +40,8 @@ internal static class KeybindControlOptionBuilder
             {
                 if (control == device || !MatchesControlKind(control, kind))
                     continue;
+                if (device is Mouse mouse && control == mouse.scroll)
+                    continue;
                 AddControlOption(controls, GetControlLabel(control), GetBindingPath(control, deviceType));
             }
         }

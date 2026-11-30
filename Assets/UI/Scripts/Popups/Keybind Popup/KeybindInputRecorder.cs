@@ -10,7 +10,7 @@ internal sealed class KeybindInputRecorder : IDisposable
 {
     private const float ButtonPressThreshold = 0.5f;
     private const float VectorInputThreshold = 0.25f;
-    private const float MouseMovementThreshold = 8.0f;
+    private const float MouseMovementThreshold = 20.0f;
     private const float ScrollMovementThreshold = 5.0f;
     private const float MotionMovementThreshold = 0.25f;
     private const float VectorInputTimeout = 1.0f;
@@ -72,15 +72,11 @@ internal sealed class KeybindInputRecorder : IDisposable
     {
         if (isRecording)
             return;
-        
+
         recordingStartFrame = Time.frameCount;
         isRecording = true;
-        if (deviceType != "Scroll" && deviceType != "Motion")
-        {
-            BuildTrackedControls();
-            InputSystem.onDeviceChange += OnDeviceChange;
-        }
-
+        BuildTrackedControls();
+        InputSystem.onDeviceChange += OnDeviceChange;
         InputSystem.onAfterUpdate += OnAfterInputUpdate;
     }
 
@@ -200,10 +196,10 @@ internal sealed class KeybindInputRecorder : IDisposable
                 ? MouseMovementThreshold : VectorInputThreshold;
             detected = difference.magnitude >= threshold;
         }
-        else if (tracked.IsMouseMovement && tracked.Control is AxisControl axis)
-            detected = Mathf.Abs(axis.ReadValue() - tracked.InitialAxis) >= MouseMovementThreshold;
         else if (tracked.Control is ButtonControl button)
             detected = button.wasPressedThisFrame;
+        else if (tracked.IsMouseMovement && tracked.Control is AxisControl axis)
+            detected = Mathf.Abs(axis.ReadValue() - tracked.InitialAxis) >= MouseMovementThreshold;
         else
         {
             bool actuated = tracked.Control.IsActuated(ButtonPressThreshold);
@@ -267,8 +263,7 @@ internal sealed class KeybindInputRecorder : IDisposable
 
     private static bool IsMouseMovementPath(string path)
         =>  path.IndexOf("/delta", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            path.IndexOf("/position", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            path.IndexOf("/scroll", StringComparison.OrdinalIgnoreCase) != 0;
+            path.IndexOf("/position", StringComparison.OrdinalIgnoreCase) >= 0;
 
 
     private void Finish()
