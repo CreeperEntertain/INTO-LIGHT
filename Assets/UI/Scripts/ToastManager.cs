@@ -171,7 +171,7 @@ public static class ToastManager
             shadow.style.position = Position.Absolute;
             shadow.style.left = ShadowOffset;
             shadow.style.top = ShadowOffset;
-            shadow.style.color = Color.black;
+            shadow.style.color = new Color(0, 0, 0, 0.85f);
             shadow.style.unityFontStyleAndWeight = FontStyle.Bold;
             shadow.style.whiteSpace = WhiteSpace.Normal;
 
