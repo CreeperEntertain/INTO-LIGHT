@@ -43,7 +43,13 @@ public class ControlsMenuStateManager : MonoBehaviour
         if (keybinds.ResetKeybinds.WasPressedThisFrame())
             ShowResetKeybindsPopup();
         if (keybinds.SaveKeybinds.WasPressedThisFrame())
-            ToastManager.Show("Keybinds saved.", 4.0f);
+        {
+            if (SaveKeybinds())
+                ToastManager.Show("Keybinds saved.", 4.0f);
+            else
+                ToastManager.Show("Keybinds failed to save.", 8.0f);
+        }
+            
     }
 
 
@@ -128,5 +134,11 @@ public class ControlsMenuStateManager : MonoBehaviour
             controlsRoot.Query<InputBindingFoldout>().ForEach(foldout => foldout.RefreshBindings());
             controlsRoot.Q<InputDisplayLabel>("ResetKeybindsLabel")?.RefreshDisplay();
         }
+    }
+
+
+    private bool SaveKeybinds()
+    {
+        return true;
     }
 }
