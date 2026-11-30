@@ -11,11 +11,21 @@ public class PopupManagerBootstrap : MonoBehaviour
 
     private void Awake()
         => PopupManager.Initialize(panelSettings, styleSheetLibrary);
-    
+
+    private void OnEnable()
+        => PopupManager.UnhandledPauseBinding += HandleUnhandledPauseBinding;
+
+    private void OnDisable()
+        => PopupManager.UnhandledPauseBinding -= HandleUnhandledPauseBinding;
+
     private void Update()
     {
-        if (keybinds != null)
-            if (keybinds.Pause?.WasPressedThisFrame() == true)
+        if (keybinds != null && keybinds.Pause?.WasPressedThisFrame() == true)
                 PopupManager.HandlePauseBinding();
+    }
+
+    private static void HandleUnhandledPauseBinding()
+    {
+        
     }
 }
