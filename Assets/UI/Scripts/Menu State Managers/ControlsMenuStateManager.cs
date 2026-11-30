@@ -27,6 +27,7 @@ public class ControlsMenuStateManager : MonoBehaviour
         controlsButton = root.Q<MenuButton>("ControlsButton");
         if (controlsButton != null)
             controlsButton.clicked += OpenControls;
+        RestoreKeybinds();
     }
 
     private void OnDisable()
@@ -138,6 +139,11 @@ public class ControlsMenuStateManager : MonoBehaviour
 
 
     private bool SaveKeybinds()
+    {
+        return true;
+    }
+
+    private bool RestoreKeybinds()
     {
         return true;
     }
