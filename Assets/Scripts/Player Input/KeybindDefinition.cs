@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 
 [AttributeUsage(AttributeTargets.Field, Inherited = false)]
@@ -36,15 +37,18 @@ public static class KeybindDefinitions
 
     private static readonly Dictionary<string, FieldInfo> FieldsById = new();
     private static readonly Dictionary<string, KeybindDefinitionAttribute> DefinitionsById = new();
+    private static readonly Dictionary<string, int> CategoryOrder = new(StringComparer.Ordinal);
 
 
     static KeybindDefinitions()
     {
-        foreach (FieldInfo field in typeof(PlayerInput).GetFields(Flags))
+        foreach (FieldInfo field in typeof(PlayerInput).GetFields(Flags).OrderBy(field => field.MetadataToken))
         {
             var definition = field.GetCustomAttribute<KeybindDefinitionAttribute>();
             if (definition == null)
                 continue;
+            if (!CategoryOrder.ContainsKey(definition.Category))
+                CategoryOrder.Add(definition.Category, CategoryOrder.Count);
             string normalizedId = Normalize(definition.Id);
             if (!FieldsById.TryAdd(normalizedId, field))
                 throw new InvalidOperationException($"Duplicate keybind ID '{definition.Id}' on {field.Name}.");
@@ -64,7 +68,7 @@ public static class KeybindDefinitions
         var result = new List<KeybindDefinitionAttribute>(DefinitionsById.Values);
         result.Sort((a, b) =>
         {
-            int category = string.Compare(a.Category, b.Category, StringComparison.Ordinal);
+            int category = CategoryOrder[a.Category].CompareTo(CategoryOrder[b.Category]);
             return category != 0
                 ? category : a.Order.CompareTo(b.Order);
         });
