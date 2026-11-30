@@ -391,6 +391,7 @@ public class PlayerInput : ScriptableObject
         => InputNameUtility.NormalizeInputName(inputName) switch
         {
             "resetkeybinds" => ResetKeybinds,
+            "savekeybinds" => SaveKeybinds,
             "resetmotioncalibration" => ResetMotionCalibration,
             _ => null
         };
