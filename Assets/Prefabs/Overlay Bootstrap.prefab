@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2143146172123799135}
   - component: {fileID: 2479534940795615132}
   m_Layer: 0
-  m_Name: Popup Manager Bootstrap
+  m_Name: Overlay Bootstrap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
