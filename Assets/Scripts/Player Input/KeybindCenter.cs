@@ -122,6 +122,17 @@ public class KeybindCenter : ScriptableObject
     }
 
 
+    public bool SaveKeybinds()
+    {
+        return true;
+    }
+
+    public bool RestoreKeybinds()
+    {
+        return true;
+    }
+
+
 #if UNITY_EDITOR
 
     public void RefreshPresets()
