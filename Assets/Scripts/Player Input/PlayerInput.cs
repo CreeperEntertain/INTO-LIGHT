@@ -85,7 +85,7 @@ public class PlayerInput : ScriptableObject
         new() { binding = "<Mouse>/leftButton" },
         new() { binding = "<Gamepad>/buttonSouth" }
     };
-    [KeybindDefinition("MenuBack", "Menu Back", "UI", 4)]
+    [KeybindDefinition("MenuBack", "Menu Back", "UI", 4, showInControlsMenu: false)]
     [SerializeField] private ReleasableButtonInput[] menuBackBindings =
     {
         new() { binding = "<Keyboard>/tab" },
@@ -94,7 +94,7 @@ public class PlayerInput : ScriptableObject
         new() { binding = "<Mouse>/backButton" },
         new() { binding = "<Gamepad>/buttonEast" }
     };
-    [KeybindDefinition("MenuContext", "Menu Context", "UI", 5)]
+    [KeybindDefinition("MenuContext", "Menu Context", "UI", 5, showInControlsMenu: false)]
     [SerializeField] private ReleasableButtonInput[] menuContextBindings =
     {
         new() { binding = "<Keyboard>/q" },
