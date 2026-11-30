@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -412,13 +413,24 @@ public class PlayerInput : ScriptableObject
     }
 
     public HoldableButtonInput GetHoldableButtonInput(string inputName)
-        => InputNameUtility.NormalizeInputName(inputName) switch
-        {
-            "resetkeybinds" => ResetKeybinds,
-            "savekeybinds" => SaveKeybinds,
-            "resetmotioncalibration" => ResetMotionCalibration,
-            _ => null
-        };
+        => GetRuntimeHoldableInput(inputName);
+    
+    private HoldableButtonInput GetRuntimeHoldableInput(string inputName)
+    {
+        if (!KeybindDefinitions.TryGetField(inputName, out var serializedField) || serializedField.FieldType != typeof(HoldableButtonInput[]))
+            return null;
+        
+        string fieldName = serializedField.Name;
+        if (string.IsNullOrEmpty(fieldName))
+            return null;
+        
+        string propertyName = char.ToUpperInvariant(fieldName[0]) + fieldName.Substring(1);
+        var runtimeProperty = typeof(PlayerInput).GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public);
+        if (runtimeProperty == null || runtimeProperty.PropertyType != typeof(HoldableButtonInput))
+            return null;
+        
+        return runtimeProperty.GetValue(this) as HoldableButtonInput;
+    }
     
     public void RebuildActions()
     {
@@ -445,32 +457,17 @@ public class PlayerInput : ScriptableObject
 
     public InputBindingDisplayData[] GetBindingDisplayData(string inputName)
     {
-        InputBindingDisplayData[] result = InputNameUtility.NormalizeInputName(inputName) switch
+        if (!KeybindDefinitions.TryGetField(inputName, out var field))
+            return Array.Empty<InputBindingDisplayData>();
+        
+        object value = field.GetValue(this);
+        InputBindingDisplayData[] result = value switch
         {
-            "resetkeybinds" => CreateHoldableDisplayData(resetKeybinds),
-            "savekeybinds" => CreateHoldableDisplayData(saveKeybinds),
-
-            "pause" => CreateReleasableDisplayData(pauseBindings),
-            "movecursor" => CreateVector2DisplayData(moveCursorBindings),
-            "scroll" => CreateVector2DisplayData(scrollBindings),
-            "menuselect" => CreateReleasableDisplayData(menuSelectBindings),
-            "menuback" => CreateReleasableDisplayData(menuBackBindings),
-            "menucontext" => CreateReleasableDisplayData(menuContextBindings),
-
-            "move" => CreateVector2DisplayData(moveBindings),
-            "jump" => CreatePathDisplayData(jumpBindings),
-            "movecamera" => CreateVector2DisplayData(moveCamera),
-            "handmode" => CreatePathDisplayData(handModeBindings),
-
-            "resetmotioncalibration" => CreateHoldableDisplayData(resetMotionCalibration),
-            "movehand" => CreateVector3DisplayData(moveHand),
-
-            "grab" => CreatePathDisplayData(grabBindings),
-            "pose1" => CreatePathDisplayData(pose1Bindings),
-            "pose2" => CreatePathDisplayData(pose2Bindings),
-            "pose3" => CreatePathDisplayData(pose3Bindings),
-            "pose4" => CreatePathDisplayData(pose4Bindings),
-
+            string[] bindings => CreatePathDisplayData(bindings),
+            ReleasableButtonInput[] bindings => CreateReleasableDisplayData(bindings),
+            HoldableButtonInput[] bindings => CreateHoldableDisplayData(bindings),
+            Vector2Input.Source[] bindings => CreateVector2DisplayData(bindings),
+            Vector3Input.Source[] bindings => CreateVector3DisplayData(bindings),
             _ => Array.Empty<InputBindingDisplayData>()
         };
         foreach (InputBindingDisplayData data in result)
