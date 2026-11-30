@@ -58,11 +58,12 @@ public class PauseMenuStateManager : MonoBehaviour
     private void Update()
     {
         if (keybinds.Pause.WasPressedThisFrame())
-        {
-            if (sideMenuManager != null)
-                sideMenuManager.Hide();
-            SetOpen(!isOpen);
-        }
+            if (!PopupManager.IsAnyOpen)
+            {
+                if (sideMenuManager != null)
+                    sideMenuManager.Hide();
+                SetOpen(!isOpen);
+            }
         if (Mathf.Approximately(blurPass.Blend, blendTarget))
             return;
         

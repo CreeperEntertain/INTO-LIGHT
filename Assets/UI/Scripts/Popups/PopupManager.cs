@@ -20,6 +20,10 @@ public static class PopupManager
     private static bool IsInitialized
         => host != null && document != null && root != null;
 
+    public static bool IsAnyOpen
+        => GetTopmostOpenPopup() != null;
+    
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatistics()
     {
@@ -183,5 +187,42 @@ public static class PopupManager
     {
         if (complexPopups.TryGetValue(id, out ComplexPopupBox popup))
             popup.OnClosed = callback;
+    }
+
+
+    public static void CloseAll()
+    {
+        foreach (PopupBox popup in popups.Values)
+            popup.Hide();
+        foreach (ComplexPopupBox complexPopup in complexPopups.Values)
+            complexPopup.Hide();
+    }
+
+    public static bool CloseTopmost()
+    {
+        VisualElement popup = GetTopmostOpenPopup();
+        if (popup is PopupBox simplePopup)
+            simplePopup.Hide();
+        else if (popup is ComplexPopupBox complexPopup)
+            complexPopup.Hide();
+        else
+            return false;
+        return true;
+    }
+
+    private static VisualElement GetTopmostOpenPopup()
+    {
+        if (!IsInitialized)
+            return null;
+        
+        VisualElement topmost = null;
+        foreach (VisualElement child in root.Children())
+            if (
+                (child is PopupBox popup && popup.IsOpen) ||
+                (child is ComplexPopupBox complexPopup && complexPopup.IsOpen)
+            )
+                topmost = child;
+
+        return topmost;
     }
 }
