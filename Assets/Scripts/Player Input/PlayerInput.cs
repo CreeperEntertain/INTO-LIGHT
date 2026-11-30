@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -10,24 +11,30 @@ public class PlayerInput : ScriptableObject
     [Header("Icons")]
     [SerializeField] private InputIconLibrary inputIconLibrary;
 
+
     [Header("SHOULD NEVER CHANGE!")]
+    [KeybindDefinition("ResetKeybinds", "Reset Controls", "System", 0, showInControlsMenu: false, editable: false)]
     [SerializeField] private HoldableButtonInput[] resetKeybinds =
     {
         new() { binding = "<Keyboard>/r", pressTime = 2.0f },
         new() { binding = "<Gamepad>/select", pressTime = 2.0f }
     };
+    [KeybindDefinition("SaveKeybinds", "Save Conrols", "System", 1, showInControlsMenu: false, editable: false)]
     [SerializeField] private HoldableButtonInput[] saveKeybinds =
     {
         new() { binding = "<Keyboard>/t", pressTime = 0.5f },
         new() { binding = "<Gamepad>/rightShoulder", pressTime = 0.5f }
     };
 
+
     [Header("UI Bindings")]
+    [KeybindDefinition("Pause", "Pause Game / Exit Menu", "UI", 0)]
     [SerializeField] private ReleasableButtonInput[] pauseBindings =
     {
         new() { binding = "<Keyboard>/escape" },
         new() { binding = "<Gamepad>/start" }
     };
+    [KeybindDefinition("MoveCursor", "Move Menu Cursor", "UI", 1)]
     [SerializeField] private Vector2Input.Source[] moveCursorBindings =
     {
         new() { binding = "<Mouse>/delta", mode = Vector2Input.SourceMode.Relative },
@@ -47,6 +54,7 @@ public class PlayerInput : ScriptableObject
             cullMotionBounds = true
         }
     };
+    [KeybindDefinition("Scroll", "Menu Scroll", "UI", 2)]
     [SerializeField] private Vector2Input.Source[] scrollBindings =
     {
         new()
@@ -66,6 +74,7 @@ public class PlayerInput : ScriptableObject
         },
         new() { binding = "<Gamepad>/rightStick", mode = Vector2Input.SourceMode.Direction }
     };
+    [KeybindDefinition("MenuSelect", "Menu Select", "UI", 3)]
     [SerializeField] private ReleasableButtonInput[] menuSelectBindings =
     {
         new() { binding = "<Keyboard>/e" },
@@ -74,6 +83,7 @@ public class PlayerInput : ScriptableObject
         new() { binding = "<Mouse>/leftButton" },
         new() { binding = "<Gamepad>/buttonSouth" }
     };
+    [KeybindDefinition("MenuBack", "Menu Back", "UI", 4)]
     [SerializeField] private ReleasableButtonInput[] menuBackBindings =
     {
         new() { binding = "<Keyboard>/tab" },
@@ -82,6 +92,7 @@ public class PlayerInput : ScriptableObject
         new() { binding = "<Mouse>/backButton" },
         new() { binding = "<Gamepad>/buttonEast" }
     };
+    [KeybindDefinition("MenuContext", "Menu Context", "UI", 5)]
     [SerializeField] private ReleasableButtonInput[] menuContextBindings =
     {
         new() { binding = "<Keyboard>/q" },
@@ -91,7 +102,9 @@ public class PlayerInput : ScriptableObject
         new() { binding = "<Gamepad>/buttonWest" }
     };
 
+
     [Header("General Bindings")]
+    [KeybindDefinition("Move", "Move", "General", 0)]
     [SerializeField] private Vector2Input.Source[] moveBindings =
     {
         new() { binding = "<Gamepad>/leftStick", mode = Vector2Input.SourceMode.Direction },
@@ -105,12 +118,14 @@ public class PlayerInput : ScriptableObject
             right = "<Keyboard>/d"
         }
     };
+    [KeybindDefinition("Jump", "Jump", "General", 1)]
     [SerializeField] private string[] jumpBindings =
     {
         "<Keyboard>/space",
         "<Mouse>/middleButton",
         "<Gamepad>/buttonSouth"
     };
+    [KeybindDefinition("MoveCamera", "Look Around", "General", 2)]
     [SerializeField] private Vector2Input.Source[] moveCamera =
     {
         new() { binding = "<Mouse>/delta", mode = Vector2Input.SourceMode.Relative },
@@ -125,6 +140,7 @@ public class PlayerInput : ScriptableObject
             right = "<Keyboard>/rightArrow"
         }
     };
+    [KeybindDefinition("HandMode", "Hand Mode", "General", 3)]
     [SerializeField] private string[] handModeBindings =
     {
         "<Keyboard>/leftAlt",
@@ -132,7 +148,9 @@ public class PlayerInput : ScriptableObject
         "<Gamepad>/leftShoulder"
     };
 
+
     [Header("Motion controls")]
+    [KeybindDefinition("ResetMotionCalibration", "Reset Calibration", "Motion Controls", 0)]
     [SerializeField] private HoldableButtonInput[] resetMotionCalibration =
     {
         new()
@@ -141,6 +159,7 @@ public class PlayerInput : ScriptableObject
             pressTime = 0.5f
         }
     };
+    [KeybindDefinition("MoveHand", "Move Hand", "Motion Controls", 1)]
     [SerializeField] private Vector3Input.Source[] moveHand =
     {
         new() { binding = "<Mouse>/delta", mode = Vector3Input.SourceMode.Relative },
@@ -160,28 +179,34 @@ public class PlayerInput : ScriptableObject
         }
     };
 
+
     [Header("Hand pose bindings")]
+    [KeybindDefinition("Grab", "Grab", "Hand Controls", 0)]
     [SerializeField] private string[] grabBindings =
     {
         "<Mouse>/leftButton",
         "<Keyboard>/leftCtrl",
         "<Gamepad>/rightTrigger"
     };
+    [KeybindDefinition("Pose1", "Point", "Hand Controls", 1)]
     [SerializeField] private string[] pose1Bindings =
     {
         "<Keyboard>/1",
         "<Gamepad>/dpad/up"
     };
+    [KeybindDefinition("Pose2", "Thumbs Up", "Hand Controls", 2)]
     [SerializeField] private string[] pose2Bindings =
     {
         "<Keyboard>/2",
         "<Gamepad>/dpad/right"
     };
+    [KeybindDefinition("Pose3", "OK Hand", "Hand Controls", 3)]
     [SerializeField] private string[] pose3Bindings =
     {
         "<Keyboard>/3",
         "<Gamepad>/dpad/down"
     };
+    [KeybindDefinition("Pose4", "Peace", "Hand Controls", 4)]
     [SerializeField] private string[] pose4Bindings =
     {
         "<Keyboard>/4",
@@ -388,13 +413,24 @@ public class PlayerInput : ScriptableObject
     }
 
     public HoldableButtonInput GetHoldableButtonInput(string inputName)
-        => InputNameUtility.NormalizeInputName(inputName) switch
-        {
-            "resetkeybinds" => ResetKeybinds,
-            "savekeybinds" => SaveKeybinds,
-            "resetmotioncalibration" => ResetMotionCalibration,
-            _ => null
-        };
+        => GetRuntimeHoldableInput(inputName);
+    
+    private HoldableButtonInput GetRuntimeHoldableInput(string inputName)
+    {
+        if (!KeybindDefinitions.TryGetField(inputName, out var serializedField) || serializedField.FieldType != typeof(HoldableButtonInput[]))
+            return null;
+        
+        string fieldName = serializedField.Name;
+        if (string.IsNullOrEmpty(fieldName))
+            return null;
+        
+        string propertyName = char.ToUpperInvariant(fieldName[0]) + fieldName.Substring(1);
+        var runtimeProperty = typeof(PlayerInput).GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public);
+        if (runtimeProperty == null || runtimeProperty.PropertyType != typeof(HoldableButtonInput))
+            return null;
+        
+        return runtimeProperty.GetValue(this) as HoldableButtonInput;
+    }
     
     public void RebuildActions()
     {
@@ -403,50 +439,19 @@ public class PlayerInput : ScriptableObject
         EnableActions();
     }
 
-
-
-
-
-
-
-    // Hello. I am a firebreak. Don't mind me. I am here so things don't collapse. :)
-
-
-
-
-
-
-
-
-
     public InputBindingDisplayData[] GetBindingDisplayData(string inputName)
     {
-        InputBindingDisplayData[] result = InputNameUtility.NormalizeInputName(inputName) switch
+        if (!KeybindDefinitions.TryGetField(inputName, out var field))
+            return Array.Empty<InputBindingDisplayData>();
+        
+        object value = field.GetValue(this);
+        InputBindingDisplayData[] result = value switch
         {
-            "resetkeybinds" => CreateHoldableDisplayData(resetKeybinds),
-            "savekeybinds" => CreateHoldableDisplayData(saveKeybinds),
-
-            "pause" => CreateReleasableDisplayData(pauseBindings),
-            "movecursor" => CreateVector2DisplayData(moveCursorBindings),
-            "scroll" => CreateVector2DisplayData(scrollBindings),
-            "menuselect" => CreateReleasableDisplayData(menuSelectBindings),
-            "menuback" => CreateReleasableDisplayData(menuBackBindings),
-            "menucontext" => CreateReleasableDisplayData(menuContextBindings),
-
-            "move" => CreateVector2DisplayData(moveBindings),
-            "jump" => CreatePathDisplayData(jumpBindings),
-            "movecamera" => CreateVector2DisplayData(moveCamera),
-            "handmode" => CreatePathDisplayData(handModeBindings),
-
-            "resetmotioncalibration" => CreateHoldableDisplayData(resetMotionCalibration),
-            "movehand" => CreateVector3DisplayData(moveHand),
-
-            "grab" => CreatePathDisplayData(grabBindings),
-            "pose1" => CreatePathDisplayData(pose1Bindings),
-            "pose2" => CreatePathDisplayData(pose2Bindings),
-            "pose3" => CreatePathDisplayData(pose3Bindings),
-            "pose4" => CreatePathDisplayData(pose4Bindings),
-
+            string[] bindings => CreatePathDisplayData(bindings),
+            ReleasableButtonInput[] bindings => CreateReleasableDisplayData(bindings),
+            HoldableButtonInput[] bindings => CreateHoldableDisplayData(bindings),
+            Vector2Input.Source[] bindings => CreateVector2DisplayData(bindings),
+            Vector3Input.Source[] bindings => CreateVector3DisplayData(bindings),
             _ => Array.Empty<InputBindingDisplayData>()
         };
         foreach (InputBindingDisplayData data in result)

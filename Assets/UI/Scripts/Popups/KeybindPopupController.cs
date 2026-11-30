@@ -12,29 +12,8 @@ using static KeybindPopupControlFieldBuilder;
 public static class KeybindPopupController
 {
     private static string GetBindingFieldName(string inputName)
-        => Normalize(inputName) switch
-        {
-            "resetkeybinds" => "resetKeybinds",
-            "savekeybinds" => "saveKeybinds",
-            "pause" => "pauseBindings",
-            "movecursor" => "moveCursorBindings",
-            "scroll" => "scrollBindings",
-            "menuselect" => "menuSelectBindings",
-            "menuback" => "menuBackBindings",
-            "menucontext" => "menuContextBindings",
-            "move" => "moveBindings",
-            "jump" => "jumpBindings",
-            "movecamera" => "moveCamera",
-            "handmode" => "handModeBindings",
-            "resetmotioncalibration" => "resetMotionCalibration",
-            "movehand" => "moveHand",
-            "grab" => "grabBindings",
-            "pose1" => "pose1Bindings",
-            "pose2" => "pose2Bindings",
-            "pose3" => "pose3Bindings",
-            "pose4" => "pose4Bindings",
-            _ => null
-        };
+        => KeybindDefinitions.TryGetField(inputName, out FieldInfo field)
+            ? field.Name : null;
 
     internal static Array GetBindings(PlayerInput keybinds, string inputName)
     {
