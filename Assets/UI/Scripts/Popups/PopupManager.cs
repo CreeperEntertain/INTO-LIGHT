@@ -7,6 +7,8 @@ public static class PopupManager
 {
     private const int SortingOrder = 1000;
 
+    public static event Action UnhandledPauseBinding;
+
     private static readonly Dictionary<string, PopupBox> popups = new();
     private static readonly Dictionary<string, ComplexPopupBox> complexPopups = new();
 
@@ -20,9 +22,15 @@ public static class PopupManager
     private static bool IsInitialized
         => host != null && document != null && root != null;
 
+    public static bool IsAnyOpen
+        => GetTopmostOpenPopup() != null;
+    
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatistics()
     {
+        UnhandledPauseBinding = null;
+
         popups.Clear();
         complexPopups.Clear();
 
@@ -100,6 +108,15 @@ public static class PopupManager
         CreateHost();
         return IsInitialized;
     }
+
+
+    public static void HandlePauseBinding()
+    {
+        if (CloseTopmost())
+            return;
+        UnhandledPauseBinding?.Invoke();
+    }
+
 
     public static void Show(string id, string title, string description, params PopupButton[] buttons)
     {
@@ -183,5 +200,42 @@ public static class PopupManager
     {
         if (complexPopups.TryGetValue(id, out ComplexPopupBox popup))
             popup.OnClosed = callback;
+    }
+
+
+    public static void CloseAll()
+    {
+        foreach (PopupBox popup in popups.Values)
+            popup.Hide();
+        foreach (ComplexPopupBox complexPopup in complexPopups.Values)
+            complexPopup.Hide();
+    }
+
+    public static bool CloseTopmost()
+    {
+        VisualElement popup = GetTopmostOpenPopup();
+        if (popup is PopupBox simplePopup)
+            simplePopup.Hide();
+        else if (popup is ComplexPopupBox complexPopup)
+            complexPopup.Hide();
+        else
+            return false;
+        return true;
+    }
+
+    private static VisualElement GetTopmostOpenPopup()
+    {
+        if (!IsInitialized)
+            return null;
+        
+        VisualElement topmost = null;
+        foreach (VisualElement child in root.Children())
+            if (
+                (child is PopupBox popup && popup.IsOpen) ||
+                (child is ComplexPopupBox complexPopup && complexPopup.IsOpen)
+            )
+                topmost = child;
+
+        return topmost;
     }
 }

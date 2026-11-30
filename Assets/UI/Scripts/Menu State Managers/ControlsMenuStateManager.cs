@@ -76,6 +76,10 @@ public class ControlsMenuStateManager : MonoBehaviour
         InputDisplayLabel resetLabel = controlsRoot.Q<InputDisplayLabel>("ResetKeybindsLabel");
         if (resetLabel != null)
             resetLabel.Input = keybinds;
+            
+        InputDisplayLabel saveLabel = controlsRoot.Q<InputDisplayLabel>("SaveKeybindsLabel");
+        if (saveLabel != null)
+            saveLabel.Input = keybinds;
         
         isOpen = true;
     }

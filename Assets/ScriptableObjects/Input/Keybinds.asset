@@ -18,6 +18,11 @@ MonoBehaviour:
     pressTime: 2
   - binding: <Gamepad>/select
     pressTime: 2
+  saveKeybinds:
+  - binding: <Keyboard>/t
+    pressTime: 0.5
+  - binding: <Gamepad>/rightShoulder
+    pressTime: 0.5
   pauseBindings:
   - binding: <Keyboard>/escape
   - binding: <Gamepad>/start

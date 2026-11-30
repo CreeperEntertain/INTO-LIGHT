@@ -15,6 +15,7 @@ public static class KeybindPopupController
         => Normalize(inputName) switch
         {
             "resetkeybinds" => "resetKeybinds",
+            "savekeybinds" => "saveKeybinds",
             "pause" => "pauseBindings",
             "movecursor" => "moveCursorBindings",
             "scroll" => "scrollBindings",
