@@ -132,7 +132,19 @@ public static class KeybindPopupController
                 field.Selector.SetValueWithoutNotify("#+");
             
             SetRecordingState(true);
-            recorder = new(selector.value, controlFields, (field, label) => field.Selector.SetValueWithoutNotify(label), StopRecording);
+            recorder = new(
+                options,
+                entry,
+                controlFields,
+                deviceType =>
+                {
+                    selector.SetValueWithoutNotify(deviceType);
+                    RefreshControlFields(controlFieldsContainer, controlFields, deviceType, entry, false);
+                    SetRecordingState(true);
+                },
+                (field, label) => field.Selector.SetValueWithoutNotify(label),
+                StopRecording
+            );
             recorder.Start();
         };
 

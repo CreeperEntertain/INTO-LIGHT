@@ -25,10 +25,13 @@ internal sealed class KeybindInputRecorder : IDisposable
         public bool HasTriggered;
         public Vector3 InitialVector;
         public float InitialAxis;
+        public string DeviceType;
     }
 
-    private readonly string deviceType;
-    private readonly bool requiresSequentialInputs;
+    private readonly string[] availableDeviceTypes;
+    private readonly object entry;
+    private readonly Action<string> onDeviceTypeDetected;
+    private string recordingDeviceType;
     private readonly List<ControlField> fields;
     private readonly Action<ControlField, string> onCapture;
     private readonly Action onFinished;
@@ -42,12 +45,22 @@ internal sealed class KeybindInputRecorder : IDisposable
     private float nextInputDeadline;
     private bool isRecording;
     private int recordingStartFrame;
+    private bool requiresSequentialInputs;
 
 
-    public KeybindInputRecorder(string deviceType, List<ControlField> fields, Action<ControlField, string> onCapture, Action onFinished)
+    public KeybindInputRecorder(
+        string[] availableDeviceTypes,
+        object entry,
+        List<ControlField> fields,
+        Action<string> onDeviceTypeDetected,
+        Action<ControlField, string> onCapture,
+        Action onFinished
+    )
     {
-        this.deviceType = deviceType;
+        this.availableDeviceTypes = availableDeviceTypes;
+        this.entry = entry;
         this.fields = fields;
+        this.onDeviceTypeDetected = onDeviceTypeDetected;
         this.onCapture = onCapture;
         this.onFinished = onFinished;
         requiresSequentialInputs = fields.Count > 1;
@@ -73,11 +86,6 @@ internal sealed class KeybindInputRecorder : IDisposable
 
     private void BuildTrackedControls()
     {
-        if (fields.Count == 0)
-            return;
-        foreach (ControlOption option in fields[0].Options)
-            if (!string.IsNullOrWhiteSpace(option.BindingPath) && !availableOptions.ContainsKey(option.BindingPath))
-                availableOptions.Add(option.BindingPath, option);
         foreach (InputDevice device in InputSystem.devices)
             AddControlsFromDevice(device);
     }
@@ -90,32 +98,51 @@ internal sealed class KeybindInputRecorder : IDisposable
 
     private void AddControlsFromDevice(InputDevice device)
     {
-        if (!MatchesDeviceType(device, deviceType))
-            return;
-        foreach (InputControl control in device.allControls)
+        foreach (string type in availableDeviceTypes)
         {
-            if (device is Keyboard && string.Equals(control.name, "anyKey", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            string path = GetBindingPath(control, deviceType);
             if (
-                !availableOptions.TryGetValue(path, out ControlOption option) ||
-                !registeredControls.Add(control)
+                type is "Scroll" or "Motion" ||
+                (recordingDeviceType != null && type != recordingDeviceType) ||
+                !MatchesDeviceType(device, type)
             )
                 continue;
-            
-            bool isVector = control is Vector2Control || control is Vector3Control;
-            bool IsMouseMovement = deviceType == "Mouse" && IsMouseMovementPath(path);
-            controls.Add(new()
+
+            ControlOptionKind kind = entry switch
             {
-                Control = control,
-                Option = option,
-                IsVector = isVector,
-                IsMouseMovement = IsMouseMovement,
-                WasActuated = control.IsActuated(ButtonPressThreshold),
-                InitialVector = isVector ? ReadVector(control) : Vector3.zero,
-                InitialAxis = control is AxisControl axis ? axis.ReadValue() : 0.0f
-            });
+                Vector2Input.Source => type == "Keyboard" ? ControlOptionKind.Button : ControlOptionKind.Vector2,
+                Vector3Input.Source => type == "Keyboard" ? ControlOptionKind.Button : ControlOptionKind.Vector3,
+                _ => ControlOptionKind.Button
+            };
+            Dictionary<string, ControlOption> optionsByPath = new(StringComparer.OrdinalIgnoreCase);
+            foreach (ControlOption option in GetAvailableControlOptions(type, kind))
+                if (!optionsByPath.ContainsKey(option.BindingPath))
+                    optionsByPath.Add(option.BindingPath, option);
+            foreach (InputControl control in device.allControls)
+            {
+                if (device is Keyboard && string.Equals(control.name, "anyKey", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string path = GetBindingPath(control, type);
+                if (
+                    !optionsByPath.TryGetValue(path, out ControlOption option) ||
+                    !registeredControls.Add(control)
+                )
+                    continue;
+
+                bool isVector = control is Vector2Control || control is Vector3Control;
+
+                controls.Add(new()
+                {
+                    Control = control,
+                    Option = option,
+                    DeviceType = type,
+                    IsVector = isVector,
+                    IsMouseMovement = type == "Mouse" && IsMouseMovementPath(path),
+                    WasActuated = control.IsActuated(ButtonPressThreshold),
+                    InitialVector = isVector ? ReadVector(control) : Vector3.zero,
+                    InitialAxis = control is AxisControl axis ? axis.ReadValue() : 0.0f
+                });
+            }
         }
     }
 
@@ -129,31 +156,35 @@ internal sealed class KeybindInputRecorder : IDisposable
             Finish();
             return;
         }
-        if (deviceType == "Motion")
-        {
-            if (Time.frameCount == recordingStartFrame)
-                return;
-            if (JSLMotionInput.TryGetGyroDelta(out Vector3 delta) && delta.magnitude >= MotionMovementThreshold)
-                Finish();
-            return;
-        }
-        if (deviceType == "Scroll")
-        {
+
+        if (recordingDeviceType == null && Array.Exists(availableDeviceTypes, type => type == "Scroll"))
             foreach (InputDevice device in InputSystem.devices)
                 if (device is Mouse mouse && mouse.scroll.ReadValue().magnitude >= ScrollMovementThreshold)
                 {
-                    Finish();
+                    RegisterDeviceType("Scroll");
                     return;
                 }
+        if (
+            recordingDeviceType == null &&
+            Array.Exists(availableDeviceTypes, type => type == "Motion") &&
+            Time.frameCount != recordingStartFrame &&
+            JSLMotionInput.TryGetGyroDelta(out Vector3 delta) &&
+            delta.magnitude >= MotionMovementThreshold
+        )
+        {
+            RegisterDeviceType("Motion");
             return;
         }
-
-        ControlOption detectedOption = null;
         foreach (TrackedControl tracked in controls)
-            if (TryDetectInput(tracked) && detectedOption == null)
-                detectedOption = tracked.Option;
-        if (detectedOption != null)
-            RegisterInput(detectedOption);
+        {
+            if (recordingDeviceType != null && tracked.DeviceType != recordingDeviceType)
+                continue;
+            if (TryDetectInput(tracked))
+            {
+                RegisterInput(tracked.Option, tracked.DeviceType);
+                return;
+            }
+        }
     }
 
     private static bool TryDetectInput(TrackedControl tracked)
@@ -185,9 +216,13 @@ internal sealed class KeybindInputRecorder : IDisposable
         return detected;
     }
 
-    private void RegisterInput(ControlOption option)
+    private void RegisterInput(ControlOption option, string inputDeviceType)
     {
-        if (fields.Count == 0)
+        if (recordingDeviceType == null)
+            RegisterDeviceType(inputDeviceType);
+        if (!isRecording)
+            return;
+        if (option == null || capturedCount >= targetCount)
         {
             Finish();
             return;
@@ -202,6 +237,21 @@ internal sealed class KeybindInputRecorder : IDisposable
         }
 
         nextInputDeadline = Time.unscaledTime + VectorInputTimeout;
+    }
+
+    private void RegisterDeviceType(string type)
+    {
+        if (recordingDeviceType != null)
+            return;
+
+        recordingDeviceType = type;
+        onDeviceTypeDetected?.Invoke(type);
+
+        targetCount = fields.Count;
+        requiresSequentialInputs = targetCount > 1;
+
+        if (targetCount == 0)
+            Finish();
     }
 
     private static Vector3 ReadVector(InputControl control)
