@@ -131,10 +131,8 @@ public class KeybindCenter : ScriptableObject
             if (keybinds == null)
                 return false;
             
-            string directory = Path.Combine(Application.persistentDataPath, "INTO LIGHT");
-            Directory.CreateDirectory(directory);
-
-            string path = Path.Combine(directory, "keybinds.json");
+            string path = GetKeybindsPath();
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, JsonUtility.ToJson(keybinds, true));
             return true;
         }
@@ -149,7 +147,7 @@ public class KeybindCenter : ScriptableObject
     {
         try
         {
-            string path = Path.Combine(Application.persistentDataPath, "INTO LIGHT", "keybinds.json");
+            string path = GetKeybindsPath();
             if (!File.Exists(path))
                 return false;
 
@@ -191,6 +189,15 @@ public class KeybindCenter : ScriptableObject
                 return input;
         return null;
     }
+
+    private static string GetKeybindsPath()
+        => Path.GetFullPath(Path.Combine(
+            Application.persistentDataPath,
+            "..",
+            "..",
+            "INTO LIGHT",
+            "keybinds.json"
+        ));
 
 
 #if UNITY_EDITOR
