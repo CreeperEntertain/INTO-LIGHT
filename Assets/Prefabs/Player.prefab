@@ -884,19 +884,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 946757373087906622, guid: c4b83fd4a81f930488c2f2dac55a45f8, type: 3}
       propertyPath: m_Name
-      value: Popup Manager Bootstrap
+      value: Overlay Bootstrap
       objectReference: {fileID: 0}
     - target: {fileID: 2143146172123799135, guid: c4b83fd4a81f930488c2f2dac55a45f8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.4608347
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2143146172123799135, guid: c4b83fd4a81f930488c2f2dac55a45f8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.23406227
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2143146172123799135, guid: c4b83fd4a81f930488c2f2dac55a45f8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.9079891
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2143146172123799135, guid: c4b83fd4a81f930488c2f2dac55a45f8, type: 3}
       propertyPath: m_LocalRotation.w

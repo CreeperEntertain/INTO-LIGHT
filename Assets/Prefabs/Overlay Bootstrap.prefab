@@ -10,8 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2143146172123799135}
   - component: {fileID: 2479534940795615132}
+  - component: {fileID: 3492319504325432050}
   m_Layer: 0
-  m_Name: Popup Manager Bootstrap
+  m_Name: Overlay Bootstrap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47,3 +48,16 @@ MonoBehaviour:
   panelSettings: {fileID: 11400000, guid: 0d4bc67017bb719488d8e9adcf9abb43, type: 2}
   styleSheetLibrary: {fileID: 11400000, guid: 6ac45d9fd0cf4e44bb82daf91e65512a, type: 2}
   keybinds: {fileID: 11400000, guid: 31fe7847487dfb3428a57071a68c7e21, type: 2}
+--- !u!114 &3492319504325432050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946757373087906622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5382e9a5a9c6ab445a8335cd7dc9dbb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToastManagerBootstrap
+  panelSettings: {fileID: 11400000, guid: 429657522f637b1448f04c39f7b79606, type: 2}
