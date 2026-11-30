@@ -45,9 +45,10 @@ public static class KeybindDefinitions
             var definition = field.GetCustomAttribute<KeybindDefinitionAttribute>();
             if (definition == null)
                 continue;
-            if (!FieldsById.TryAdd(definition.Id, field))
+            string normalizedId = Normalize(definition.Id);
+            if (!FieldsById.TryAdd(normalizedId, field))
                 throw new InvalidOperationException($"Duplicate keybind ID '{definition.Id}' on {field.Name}.");
-            DefinitionsById.Add(definition.Id, definition);
+            DefinitionsById.Add(normalizedId, definition);
         }
     }
 
