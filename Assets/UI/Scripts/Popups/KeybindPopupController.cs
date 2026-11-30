@@ -111,7 +111,7 @@ public static class KeybindPopupController
                     keybinds.RebuildActions();
                     onApplied?.Invoke();
                 }
-            }, () => false),
+            }),
             new PopupButton("Cancel", null)
         );
     }
