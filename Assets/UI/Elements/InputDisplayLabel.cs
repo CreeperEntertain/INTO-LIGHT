@@ -101,6 +101,9 @@ public partial class InputDisplayLabel : VisualElement
     }
 
 
+    public void RefreshDisplay()
+        => RefreshIcon();
+
     private void SubscribeToInput()
     {
         if (isSubscribed || playerInput == null || panel == null)
