@@ -439,22 +439,6 @@ public class PlayerInput : ScriptableObject
         EnableActions();
     }
 
-
-
-
-
-
-
-    // Hello. I am a firebreak. Don't mind me. I am here so things don't collapse. :)
-
-
-
-
-
-
-
-
-
     public InputBindingDisplayData[] GetBindingDisplayData(string inputName)
     {
         if (!KeybindDefinitions.TryGetField(inputName, out var field))
