@@ -7,7 +7,10 @@ public class CameraManager : MonoBehaviour
 
 
     private void OnEnable()
-        => SettingsState.FieldOfViewChanged += UpdateFov;
+    {
+        SettingsState.FieldOfViewChanged += UpdateFov;
+        targetCamera.fieldOfView = SettingsState.FieldOfView;
+    }
 
     private void OnDisable()
         => SettingsState.FieldOfViewChanged -= UpdateFov;
