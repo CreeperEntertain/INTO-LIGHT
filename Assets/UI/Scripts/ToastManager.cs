@@ -97,7 +97,7 @@ public static class ToastManager
     private static void UpdateToasts(float deltaTime)
     {
         float targetY = TopOffset;
-        for (int i = toasts.Count - 1; i >= 0; i--)
+        for (int i = 0; i < toasts.Count; i++)
         {
             Toast toast = toasts[i];
             toast.elapsed += deltaTime;
@@ -108,16 +108,7 @@ public static class ToastManager
             float targetOpacity = Mathf.Min(fadeIn, fadeOut);
 
             toast.opacity = Mathf.MoveTowards(toast.opacity, targetOpacity, deltaTime / FadeDuration);
-            if (!Mathf.Approximately(toast.targetY, targetY))
-            {
-                toast.positionStartY = toast.y;
-                toast.targetY = targetY;
-                toast.positionElapsed = 0.0f;
-            }
-
-            toast.positionElapsed = Mathf.Min(toast.positionElapsed + deltaTime, FadeDuration);
-            float positionProgress = toast.positionElapsed / FadeDuration;
-            toast.y = Mathf.Lerp(toast.positionStartY, toast.targetY, positionProgress);
+            toast.y = Mathf.MoveTowards(toast.y, targetY, deltaTime * (toast.height + ToastSpacing) / FadeDuration);
             toast.container.style.top = toast.y;
             toast.container.style.opacity = toast.opacity;
             targetY += toast.height + ToastSpacing;
