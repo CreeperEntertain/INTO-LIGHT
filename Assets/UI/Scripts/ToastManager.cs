@@ -6,6 +6,7 @@ public static class ToastManager
 {
     private const int SortingOrder = 1000;
     private const float FadeDuration = 1.0f;
+    private const float PositionDuration = 0.5f;
     private const float ToastSpacing = 8.0f;
     private const float LeftOffset = 20.0f;
     private const float TopOffset = 20.0f;
@@ -115,8 +116,8 @@ public static class ToastManager
                 toast.positionElapsed = 0.0f;
             }
 
-            toast.positionElapsed = Mathf.Min(toast.positionElapsed + deltaTime, FadeDuration);
-            float positionProgress = Mathf.SmoothStep(0.0f, 1.0f, toast.positionElapsed / FadeDuration);
+            toast.positionElapsed = Mathf.Min(toast.positionElapsed + deltaTime, PositionDuration);
+            float positionProgress = Mathf.SmoothStep(0.0f, 1.0f, toast.positionElapsed / PositionDuration);
             toast.y = Mathf.Lerp(toast.positionStartY, toast.targetY, positionProgress);
             toast.container.style.top = toast.y;
             toast.container.style.opacity = toast.opacity;
@@ -171,7 +172,7 @@ public static class ToastManager
             shadow.style.position = Position.Absolute;
             shadow.style.left = ShadowOffset;
             shadow.style.top = ShadowOffset;
-            shadow.style.color = new Color(0, 0, 0, 0.85f);
+            shadow.style.color = new Color(0, 0, 0, 0.65f);
             shadow.style.unityFontStyleAndWeight = FontStyle.Bold;
             shadow.style.whiteSpace = WhiteSpace.Normal;
 
