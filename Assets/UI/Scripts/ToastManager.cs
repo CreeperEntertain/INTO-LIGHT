@@ -42,7 +42,11 @@ public static class ToastManager
             return;
         }
 
-        Toast toast = new(text, seconds);
+        float y = TopOffset;
+        foreach (Toast existing in toasts)
+            y += existing.height + ToastSpacing;
+
+        Toast toast = new(text, seconds, y);
         toasts.Add(toast);
         root.Add(toast.container);
     }
@@ -104,14 +108,24 @@ public static class ToastManager
             float targetOpacity = Mathf.Min(fadeIn, fadeOut);
 
             toast.opacity = Mathf.MoveTowards(toast.opacity, targetOpacity, deltaTime / FadeDuration);
+            if (!Mathf.Approximately(toast.targetY, targetY))
+            {
+                toast.positionStartY = toast.y;
+                toast.targetY = targetY;
+                toast.positionElapsed = 0.0f;
+            }
 
-            toast.y = Mathf.Lerp(toast.y, targetY, Mathf.Clamp01(deltaTime / FadeDuration));
-
+            toast.positionElapsed = Mathf.Min(toast.positionElapsed + deltaTime, FadeDuration);
+            float positionProgress = toast.positionElapsed / FadeDuration;
+            toast.y = Mathf.Lerp(toast.positionStartY, toast.targetY, positionProgress);
             toast.container.style.top = toast.y;
             toast.container.style.opacity = toast.opacity;
-
             targetY += toast.height + ToastSpacing;
-            if (remaining <= 0.0f && toast.opacity <= 0.0f)
+        }
+        for (int i = toasts.Count - 1; i >= 0; i--)
+        {
+            Toast toast = toasts[i];
+            if (toast.elapsed >= toast.duration && toast.opacity <= 0.0f)
             {
                 toast.container.RemoveFromHierarchy();
                 toasts.RemoveAt(i);
@@ -130,11 +144,17 @@ public static class ToastManager
         public float opacity;
         public float y;
 
-        public Toast(string text, float seconds)
+        public float targetY;
+        public float positionStartY;
+        public float positionElapsed;
+
+        public Toast(string text, float seconds, float initialY)
         {
             duration = seconds;
             height = 32.0f;
             y = Screen.height;
+            targetY = initialY;
+            positionStartY = initialY;
 
             container = new() { pickingMode = PickingMode.Ignore };
             container.style.position = Position.Absolute;
@@ -147,7 +167,7 @@ public static class ToastManager
             container.style.opacity = 0;
         
             Label shadow = new(text) { pickingMode = PickingMode.Ignore };
-            shadow.pickingMode = PickingMode.Ignore;
+            shadow.style.fontSize = 24.0f;
             shadow.style.position = Position.Absolute;
             shadow.style.left = ShadowOffset;
             shadow.style.top = ShadowOffset;
@@ -156,6 +176,7 @@ public static class ToastManager
             shadow.style.whiteSpace = WhiteSpace.Normal;
 
             Label label = new(text) { pickingMode = PickingMode.Ignore };
+            label.style.fontSize = 24.0f;
             label.style.color = Color.white;
             label.style.unityFontStyleAndWeight = FontStyle.Bold;
             label.style.whiteSpace = WhiteSpace.Normal;
