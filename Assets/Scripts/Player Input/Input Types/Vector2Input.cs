@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public sealed class Vector2Input : IDisposable
+public sealed class Vector2Input : IPlayerInputRuntime
 {
     public enum SourceMode
     {
