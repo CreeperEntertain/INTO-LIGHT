@@ -27,6 +27,8 @@ public class ControlsMenuStateManager : MonoBehaviour
         controlsButton = root.Q<MenuButton>("ControlsButton");
         if (controlsButton != null)
             controlsButton.clicked += OpenControls;
+        if (keybindCenter != null)
+            keybindCenter.RestoreKeybinds();
     }
 
     private void OnDisable()
@@ -42,8 +44,14 @@ public class ControlsMenuStateManager : MonoBehaviour
             return;
         if (keybinds.ResetKeybinds.WasPressedThisFrame())
             ShowResetKeybindsPopup();
-        if (keybinds.SaveKeybinds.WasPressedThisFrame())
-            ToastManager.Show("Keybinds saved.", 4.0f);
+        if (keybinds.SaveKeybinds.WasPressedThisFrame() && keybindCenter != null)
+        {
+            if (keybindCenter.SaveKeybinds())
+                ToastManager.Show("Keybinds saved.", 4.0f);
+            else
+                ToastManager.Show("Keybinds failed to save.", 8.0f);
+        }
+            
     }
 
 

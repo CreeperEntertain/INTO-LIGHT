@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using System.Reflection;
 
@@ -120,6 +121,83 @@ public class KeybindCenter : ScriptableObject
 
         return clone;
     }
+
+
+    public bool SaveKeybinds()
+    {
+        try
+        {
+            PlayerInput keybinds = FindActiveKeybinds();
+            if (keybinds == null)
+                return false;
+            
+            string path = GetKeybindsPath();
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, JsonUtility.ToJson(keybinds, true));
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError($"Failed to save keybinds: {exception.Message}", this);
+            return false;
+        }
+    }
+
+    public bool RestoreKeybinds()
+    {
+        try
+        {
+            string path = GetKeybindsPath();
+            if (!File.Exists(path))
+                return false;
+
+            PlayerInput keybinds = FindActiveKeybinds();
+            if (keybinds == null)
+                return false;
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            string[] protectedNames = { "inputIconLibrary", "resetKeybinds", "saveKeybinds" };
+            FieldInfo[] protectedFields = new FieldInfo[protectedNames.Length];
+            object[] protectedValues = new object[protectedNames.Length];
+            for (int i = 0; i < protectedNames.Length; i++)
+            {
+                protectedFields[i] = typeof(PlayerInput).GetField(protectedNames[i], flags);
+                if (protectedFields[i] == null)
+                    return false;
+                protectedValues[i] = protectedFields[i].GetValue(keybinds);
+            }
+
+            string json = File.ReadAllText(path);
+            JsonUtility.FromJsonOverwrite(json, keybinds);
+            for (int i = 0; i < protectedFields.Length; i++)
+                protectedFields[i].SetValue(keybinds, protectedValues[i]);
+            
+            keybinds.RebuildActions();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError($"Failed to restore keybinds: {exception.Message}", this);
+            return false;
+        }
+    }
+
+    private static PlayerInput FindActiveKeybinds()
+    {
+        foreach (PlayerInput input in Resources.FindObjectsOfTypeAll<PlayerInput>())
+            if (input != null && input.name == "Keybinds")
+                return input;
+        return null;
+    }
+
+    private static string GetKeybindsPath()
+        => Path.GetFullPath(Path.Combine(
+            Application.persistentDataPath,
+            "..",
+            "..",
+            "INTO LIGHT",
+            "keybinds.json"
+        ));
 
 
 #if UNITY_EDITOR
