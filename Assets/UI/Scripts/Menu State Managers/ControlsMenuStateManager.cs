@@ -68,7 +68,6 @@ public class ControlsMenuStateManager : MonoBehaviour
             return;
         }
 
-        GenerateControlsMenu(controlsRoot);
         if (keybinds == null)
         {
             Debug.LogError("PlayerInput is not assigned.", this);
@@ -77,8 +76,12 @@ public class ControlsMenuStateManager : MonoBehaviour
 
         controlsRoot = sideMenuManager.Show(controlsMenu);
         if (controlsRoot == null)
+        {
+            Debug.LogError("SideMenuManager.Show() returned null. The Controls menu could not be displayed.", this);
             return;
-        
+        }
+
+        GenerateControlsMenu(controlsRoot);
         controlsRoot.Query<InputBindingFoldout>().ForEach(foldout =>
         {
             foldout.PopupContentAsset = keybindPopupContent;
@@ -143,6 +146,12 @@ public class ControlsMenuStateManager : MonoBehaviour
 
     private void GenerateControlsMenu(VisualElement root)
     {
+        if (root == null)
+        {
+            Debug.LogError("Cannot generate the Controls menu: root is null.", this);
+            return;
+        }
+
         ScrollView scrollView = root.Q<ScrollView>("ControlsScrollView");
         if (scrollView == null)
         {
