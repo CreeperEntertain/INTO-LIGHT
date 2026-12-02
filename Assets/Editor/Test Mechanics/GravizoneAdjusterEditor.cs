@@ -61,8 +61,13 @@ public class GravizoneAdjusterEditor : Editor
 
     private static void DrawTopBoundsCap(int controlID, Vector3 position, Quaternion rotation, float size, EventType eventType)
     {
-        if (eventType != EventType.Repaint)
-            return;
-        Handles.DrawWireCube(position + boundsOffset, boundsSize);
+        Vector3 boundsCenter = position + boundsOffset;
+        if (eventType == EventType.Layout)
+        {
+            float pickSize = Mathf.Max(boundsSize.x, Mathf.Max(boundsSize.y, boundsSize.z));
+            Handles.CubeHandleCap(controlID, boundsCenter, Quaternion.identity, Mathf.Max(pickSize, size * 2f), eventType);
+        }
+        else if (eventType == EventType.Repaint)
+            Handles.DrawWireCube(boundsCenter, boundsSize);
     }
 }
