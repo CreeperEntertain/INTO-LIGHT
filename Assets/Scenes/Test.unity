@@ -910,12 +910,16 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 537774929165306901, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
+      propertyPath: distance
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 537774929165306901, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
       propertyPath: initialOffset
       value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 989074033067371205, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -6.5
       objectReference: {fileID: 0}
     - target: {fileID: 989074033067371205, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -953,13 +957,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4847324190552729972, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
+      propertyPath: m_Size.y
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4847324190552729972, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
+      propertyPath: m_Center.y
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 8755990949268466972, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
       propertyPath: m_Name
       value: Gravizone
       objectReference: {fileID: 0}
     - target: {fileID: 8978575009736916438, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8978575009736916438, guid: e580cace7c94cc9438c9c7852f307fc0, type: 3}
       propertyPath: m_LocalPosition.z
