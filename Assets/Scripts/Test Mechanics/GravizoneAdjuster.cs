@@ -70,7 +70,7 @@ public class GravizoneAdjuster : MonoBehaviour
         flightVolume.isTrigger = true;
 
         Vector3 center = flightVolume.center;
-        center.y = distance = 0.5f;
+        center.y = distance * 0.5f;
         flightVolume.center = center;
 
         Vector3 size = flightVolume.size;
