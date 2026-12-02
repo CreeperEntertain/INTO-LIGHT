@@ -40,6 +40,7 @@ public class GroundSpring : MonoBehaviour
 
     private Vector3 moveDirection;
     private float suppressSpringUntil;
+    private bool flightGoundedOverride;
 
     private readonly RaycastHit[] hitBuffer = new RaycastHit[32];
     private static readonly Vector2[] probePattern =
@@ -68,6 +69,8 @@ public class GroundSpring : MonoBehaviour
     public bool IsGrounded {get; private set; }
     public Vector3 GroundNormal { get; private set; } = Vector3.up;
 
+    public bool IsGroundedForMovement => IsGrounded || flightGoundedOverride;
+
 
 
     private void Awake()
@@ -92,9 +95,14 @@ public class GroundSpring : MonoBehaviour
         IsGrounded = false;
     }
 
+    public void SetFlightGroundedOverride(bool enabled)
+        => flightGoundedOverride = enabled;
+
     private void FixedUpdate()
     {
         IsGrounded = false;
+        if (flightGoundedOverride)
+            return;
         if (springOrigin == null || springStrength <= 0.0f)
             return;
         if (Time.fixedTime < suppressSpringUntil)

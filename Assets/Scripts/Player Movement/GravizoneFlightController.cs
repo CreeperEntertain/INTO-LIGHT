@@ -7,7 +7,7 @@ using UnityEngine;
 public class GravizoneFlightController : MonoBehaviour
 {
     [Min(0.0f)] public float verticalSpeed = 4.0f;
-    [Min(0.0f)] public float collisionSkin = 0.02f;
+    [Min(0.0f)] public float verticalAcceleration = 12.0f;
 
     private Rigidbody body;
     private CapsuleCollider playerCollider;
@@ -15,13 +15,11 @@ public class GravizoneFlightController : MonoBehaviour
     private PlayerInput inputSettings;
 
     private bool previousUseGravity;
-    private bool previousGroundSpringEnabled;
     private CollisionDetectionMode previousCollisionDetectionMode;
     private bool isFlying;
 
     private readonly HashSet<BoxCollider> candidateVolumes = new();
     private readonly List<BoxCollider> staleVolumes = new();
-    private readonly RaycastHit[] hitBuffer = new RaycastHit[16];
 
 
     private void Awake()
@@ -85,14 +83,12 @@ public class GravizoneFlightController : MonoBehaviour
     private void EnterFlightMode()
     {
         previousUseGravity = body.useGravity;
-        previousGroundSpringEnabled = groundSpring.enabled;
         previousCollisionDetectionMode = body.collisionDetectionMode;
 
         body.useGravity = false;
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
-        groundSpring.ReleaseForJump();
-        groundSpring.enabled = false;
+        groundSpring.SetFlightGroundedOverride(true);
 
         isFlying = true;
     }
@@ -107,7 +103,7 @@ public class GravizoneFlightController : MonoBehaviour
 
         body.useGravity = previousUseGravity;
         body.collisionDetectionMode = previousCollisionDetectionMode;
-        groundSpring.enabled = previousGroundSpringEnabled;
+        groundSpring.SetFlightGroundedOverride(false);
     }
 
 
@@ -121,53 +117,12 @@ public class GravizoneFlightController : MonoBehaviour
             (inputSettings.Jump.IsPressed() ? 1.0f : 0.0f) -
             (inputSettings.Descend.IsPressed() ? 1.0f : 0.0f);
 
-        if (verticalInput != 0.0f)
-        {
-            Vector3 direction = verticalInput > 0.0f ? Vector3.up : Vector3.down;
-            if (IsVerticalPathBlocked(direction))
-                verticalInput = 0.0f;
-        }
+        float targetVerticalSpeed = verticalInput * verticalSpeed;
 
         Vector3 velocity = body.linearVelocity;
-        velocity.y = verticalInput * verticalSpeed;
+        velocity.y = Mathf.MoveTowards(velocity.y, targetVerticalSpeed, verticalAcceleration * Time.fixedDeltaTime);
         body.linearVelocity = velocity;
     }
-
-
-    private bool IsVerticalPathBlocked(Vector3 direction)
-    {
-        Bounds bounds = playerCollider.bounds;
-        float radius = Mathf.Max(bounds.extents.x, bounds.extents.z);
-        float segment = Mathf.Max(0.0f, bounds.extents.y - radius);
-
-        Vector3 axis = playerCollider.transform.up;
-        Vector3 point1 = bounds.center + axis * segment;
-        Vector3 point2 = bounds.center - axis * segment;
-
-        float castDistance = verticalSpeed * Time.fixedDeltaTime + collisionSkin;
-
-        int hitCount = Physics.CapsuleCastNonAlloc(
-            point1,
-            point2,
-            radius,
-            direction,
-            hitBuffer,
-            castDistance,
-            ~0,
-            QueryTriggerInteraction.Ignore
-        );
-        for (int i = 0; i < hitCount; i++)
-        {
-            Collider hitCollider = hitBuffer[i].collider;
-            if (hitCollider == null)
-                continue;
-            if (hitCollider.attachedRigidbody == body || hitCollider.transform.IsChildOf(transform))
-                continue;
-            return true;
-        }
-        return false;
-    }
-
 
     private void OnDisable()
     {

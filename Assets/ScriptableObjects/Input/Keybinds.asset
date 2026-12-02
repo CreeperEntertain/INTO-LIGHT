@@ -139,6 +139,9 @@ MonoBehaviour:
   - <Keyboard>/space
   - <Mouse>/middleButton
   - <Gamepad>/buttonSouth
+  descendBindings:
+  - <Keyboard>/leftControl
+  - <Gamepad>/buttonEast
   moveCamera:
   - binding: <Mouse>/delta
     mode: 1
