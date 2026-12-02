@@ -97,10 +97,6 @@ public class GravizoneFlightController : MonoBehaviour
     {
         isFlying = false;
 
-        Vector3 velocity = body.linearVelocity;
-        velocity.y = 0.0f;
-        body.linearVelocity = velocity;
-
         body.useGravity = previousUseGravity;
         body.collisionDetectionMode = previousCollisionDetectionMode;
         groundSpring.SetFlightGroundedOverride(false);
