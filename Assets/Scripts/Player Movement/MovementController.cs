@@ -154,7 +154,7 @@ public class MovementController : MonoBehaviour
         direction = Vector3.ClampMagnitude(direction, 1.0f);
 
         groundSpring.SetMoveDirection(direction);
-        if (moveInput.sqrMagnitude < 0.001f && !groundSpring.IsGrounded)
+        if (moveInput.sqrMagnitude < 0.001f && !groundSpring.IsGroundedForMovement)
             return;
 
         Vector3 desiredVelocity = direction * moveSpeed;
@@ -163,7 +163,7 @@ public class MovementController : MonoBehaviour
         currentVelocity.y = 0.0f;
         Vector3 velocityError = desiredVelocity - currentVelocity;
         float maxAcceleration = moveInput.sqrMagnitude > 0.001f
-            ? acceleration * (groundSpring.IsGrounded
+            ? acceleration * (groundSpring.IsGroundedForMovement
                 ? 1.0f : airAcceleratonPercentage / 100.0f
             ) : braking;
         

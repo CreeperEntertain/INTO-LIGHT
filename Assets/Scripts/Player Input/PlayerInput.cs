@@ -127,7 +127,13 @@ public class PlayerInput : ScriptableObject
         "<Mouse>/middleButton",
         "<Gamepad>/buttonSouth"
     };
-    [KeybindDefinition("MoveCamera", "Look Around", "General", 2)]
+    [KeybindDefinition("Descend", "Descend", "General", 2)]
+    [SerializeField] private string[] descendBindings =
+    {
+        "<Keyboard>/leftControl",
+        "<Gamepad>/buttonEast"
+    };
+    [KeybindDefinition("MoveCamera", "Look Around", "General", 3)]
     [SerializeField] private Vector2Input.Source[] moveCamera =
     {
         new() { binding = "<Mouse>/delta", mode = Vector2Input.SourceMode.Relative },
@@ -142,7 +148,7 @@ public class PlayerInput : ScriptableObject
             right = "<Keyboard>/rightArrow"
         }
     };
-    [KeybindDefinition("HandMode", "Hand Mode", "General", 3)]
+    [KeybindDefinition("HandMode", "Hand Mode", "General", 4)]
     [SerializeField] private string[] handModeBindings =
     {
         "<Keyboard>/leftAlt",
@@ -217,7 +223,7 @@ public class PlayerInput : ScriptableObject
 
     public HoldableButtonInput ResetKeybinds { get; private set; }
     public HoldableButtonInput SaveKeybinds { get; private set; }
-    public ReleasableButtonInput Pause { get; private set;}
+    public ReleasableButtonInput Pause { get; private set; }
     public Vector2Input MoveCursor { get; private set; }
     public Vector2Input Scroll { get; private set; }
     public ReleasableButtonInput MenuSelect { get; private set; }
@@ -225,6 +231,7 @@ public class PlayerInput : ScriptableObject
     public ReleasableButtonInput MenuContext { get; private set; }
     public Vector2Input Move { get; private set; }
     public InputAction Jump { get; private set; }
+    public InputAction Descend { get; private set; }
     public Vector2Input MoveCamera { get; private set; }
     public InputAction HandMode { get; private set; }
     public HoldableButtonInput ResetMotionCalibration { get; private set; }

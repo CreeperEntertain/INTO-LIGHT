@@ -489,6 +489,7 @@ GameObject:
   - component: {fileID: 7354149801869069598}
   - component: {fileID: 181422260908487065}
   - component: {fileID: 6403815410791831703}
+  - component: {fileID: 6462141179102609002}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -707,6 +708,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GroundMotionTransfer
   collisionSkin: 0.002
   maxSlideIterations: 4
+--- !u!114 &6462141179102609002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7278216275042442343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16f51cefd682d4c43a17ad79eea30867, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GravizoneFlightController
+  verticalSpeed: 4
 --- !u!1 &7417984154111080426
 GameObject:
   m_ObjectHideFlags: 0
