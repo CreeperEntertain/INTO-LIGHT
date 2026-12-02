@@ -14,7 +14,13 @@ public class GravizoneAdjusterEditor : Editor
 
         EditorGUI.BeginChangeCheck();
 
-        Vector3 newPosition = Handles.PositionHandle(top.position, top.rotation);
+        Vector3 newPosition = Handles.Slider(
+            top.position,
+            adjuster.transform.up,
+            HandleUtility.GetHandleSize(top.position) * 0.1f,
+            Handles.ArrowHandleCap,
+            0f
+        );
         if (EditorGUI.EndChangeCheck())
         {
             Undo.RecordObject(top, "Move Gravizone Top");
