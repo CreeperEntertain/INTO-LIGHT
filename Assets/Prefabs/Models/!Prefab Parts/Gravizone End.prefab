@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6567507632247592812, guid: b161a51d403e1e747a486a139e0c4c95, type: 3}
       propertyPath: m_Name
-      value: Concrete Base Variant
+      value: Gravizone End
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -132,6 +132,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: ecf92ea3e452d1d488eff23f64829404, type: 3}
       propertyPath: m_Name
       value: Gravizone Light
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ecf92ea3e452d1d488eff23f64829404, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

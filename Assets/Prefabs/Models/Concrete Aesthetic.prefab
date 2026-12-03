@@ -54,7 +54,11 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: ec8d877dc1378054096a1935849d9115, type: 2}
     - target: {fileID: 919132149155446097, guid: 570a7562f38fadb4087cb4457b8dbbb3, type: 3}
       propertyPath: m_Name
-      value: Basic Block
+      value: Concrete Aesthetic
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 570a7562f38fadb4087cb4457b8dbbb3, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
