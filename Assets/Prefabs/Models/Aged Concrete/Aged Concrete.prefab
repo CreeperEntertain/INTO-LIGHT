@@ -54,7 +54,11 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: c28b0553398296c40bc9098e861c9d30, type: 2}
     - target: {fileID: 919132149155446097, guid: 570a7562f38fadb4087cb4457b8dbbb3, type: 3}
       propertyPath: m_Name
-      value: Clean Concrete Block
+      value: Aged Concrete
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 570a7562f38fadb4087cb4457b8dbbb3, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
