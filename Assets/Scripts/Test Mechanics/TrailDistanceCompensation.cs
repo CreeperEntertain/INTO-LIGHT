@@ -28,7 +28,7 @@ public class TrailDistanceCompensation : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!cameraOverride || !gravizone || !gravizone.Top || gravizone.Bottom)
+        if (!cameraOverride || !gravizone || !gravizone.Top || !gravizone.Bottom)
             return;
         
         Vector3 bottom = gravizone.Bottom.position;
