@@ -15,6 +15,7 @@ public class TrailDistanceCompensation : MonoBehaviour
     private ParticleSystem.TrailModule trails;
     private GravizoneAdjuster gravizone;
     private float baseWidth;
+    private Color baseTrailColor;
 
 
     private void Awake()
@@ -22,6 +23,7 @@ public class TrailDistanceCompensation : MonoBehaviour
         trails = GetComponent<ParticleSystem>().trails;
         gravizone = GetComponent<GravizoneAdjuster>();
         baseWidth = trails.widthOverTrailMultiplier;
+        baseTrailColor = trails.colorOverTrail.color;
         if (!cameraOverride)
             cameraOverride = Camera.main;
     }
@@ -42,6 +44,12 @@ public class TrailDistanceCompensation : MonoBehaviour
         float t = Mathf.InverseLerp(nearDistance, farDistance, distance);
         t = t * t * (3.0f - 2.0f * t);
         float resolutionScale = referenceResolutionHeight / Mathf.Max(1.0f, cameraOverride.scaledPixelHeight);
-        trails.widthOverTrailMultiplier = baseWidth * Mathf.Lerp(1.0f, farWidthMultiplier, t) * resolutionScale;
+        float widthMultiplier = Mathf.Lerp(1.0f, farWidthMultiplier, t) * resolutionScale;
+
+        trails.widthOverTrailMultiplier = baseWidth * widthMultiplier;
+
+        Color trailColor = baseTrailColor;
+        trailColor.a *= Mathf.Clamp01(1.0f / widthMultiplier);
+        trails.colorOverTrail = new ParticleSystem.MinMaxGradient(trailColor);
     }
 }
