@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 989074033067371205}
+  - component: {fileID: 6900632406291559279}
   - component: {fileID: 537774929165306901}
   - component: {fileID: 4847324190552729972}
   - component: {fileID: 1376029726054420487}
@@ -37,6 +38,22 @@ Transform:
   - {fileID: 5597370173739820854}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6900632406291559279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8755990949268466972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a41c5e60ca00624fa16f73f4b350998, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrailDistanceCompensation
+  cameraOverride: {fileID: 0}
+  nearDistance: 5
+  farDistance: 25
+  farWidthMultiplier: 4
 --- !u!114 &537774929165306901
 MonoBehaviour:
   m_ObjectHideFlags: 0
