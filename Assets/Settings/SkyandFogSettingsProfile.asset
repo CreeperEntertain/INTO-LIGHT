@@ -2183,6 +2183,7 @@ MonoBehaviour:
   m_Name: SkyandFogSettingsProfile
   m_EditorClassIdentifier: 
   components:
+  - {fileID: 2002681190737084754}
   - {fileID: 5128296099538810230}
   - {fileID: 4178687652632226291}
   - {fileID: 1142777632297148762}
@@ -2210,7 +2211,6 @@ MonoBehaviour:
   - {fileID: 8287401137632160954}
   - {fileID: 5407437005950892575}
   - {fileID: -4147297439126167905}
-  - {fileID: 2002681190737084754}
   - {fileID: 7910429977079929757}
   - {fileID: 2406055860929303664}
   - {fileID: 6251882496766255922}
@@ -2839,16 +2839,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b24b200358312b4fa1004e2431c2f1f, type: 3}
   m_Name: ShadowsMidtonesHighlights
   m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.ShadowsMidtonesHighlights
-  active: 0
+  active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 1, z: 1, w: 0}
+    m_Value: {x: 0.8786043, y: 0.926213, z: 1, w: 0.078740075}
   midtones:
-    m_OverrideState: 1
-    m_Value: {x: 1, y: 1, z: 1, w: 0}
+    m_OverrideState: 0
+    m_Value: {x: 0.86780596, y: 1, z: 0.9065886, w: 0}
   highlights:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 1, z: 1, w: 0}
+    m_Value: {x: 1, y: 0.92335755, z: 0.86896944, w: 0.09842522}
   shadowsStart:
     m_OverrideState: 1
     m_Value: 0
@@ -3079,7 +3079,7 @@ MonoBehaviour:
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: -10
+    m_Value: 30
 --- !u!114 &4469261430762747690
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -3402,7 +3402,7 @@ MonoBehaviour:
     m_Value: {x: 1, y: 1, z: 1, w: 0}
   gamma:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 1, z: 1, w: 0}
+    m_Value: {x: 1, y: 1, z: 1, w: -0.039369933}
   gain:
     m_OverrideState: 1
     m_Value: {x: 1, y: 1, z: 1, w: 0}
@@ -3772,7 +3772,7 @@ MonoBehaviour:
     m_Value: 0
   limitMin:
     m_OverrideState: 1
-    m_Value: 10
+    m_Value: 12.399497
   limitMax:
     m_OverrideState: 1
     m_Value: 14.271358
