@@ -3772,7 +3772,7 @@ MonoBehaviour:
     m_Value: 0
   limitMin:
     m_OverrideState: 1
-    m_Value: 1.4572866
+    m_Value: 10
   limitMax:
     m_OverrideState: 1
     m_Value: 14.271358
@@ -4423,7 +4423,7 @@ MonoBehaviour:
     m_Value: 0
   intensity:
     m_OverrideState: 1
-    m_Value: 0.3
+    m_Value: 0.5
   response:
     m_OverrideState: 1
     m_Value: 0.6
