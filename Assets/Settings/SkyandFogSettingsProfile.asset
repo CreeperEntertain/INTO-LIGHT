@@ -643,6 +643,22 @@ MonoBehaviour:
   m_Name: AlphaInjection
   m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.Compositor.AlphaInjection
   active: 1
+--- !u!114 &-3327234917860939914
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a7ff42a8c5be6646ad3975f3a54c1eb, type: 3}
+  m_Name: DiffusionProfileList
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.DiffusionProfileList
+  active: 1
+  diffusionProfiles:
+    m_OverrideState: 1
+    m_Value: []
 --- !u!114 &-3063460911583314681
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1513,6 +1529,7 @@ MonoBehaviour:
   - {fileID: 5128296099538810230}
   - {fileID: 424173352180846176}
   - {fileID: 5237270896679698992}
+  - {fileID: -3327234917860939914}
 --- !u!114 &112643375944859593
 MonoBehaviour:
   m_ObjectHideFlags: 3
