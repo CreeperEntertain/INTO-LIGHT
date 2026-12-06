@@ -54,6 +54,7 @@ MonoBehaviour:
   nearDistance: 5
   farDistance: 25
   farWidthMultiplier: 4
+  referenceResolutionHeight: 1080
 --- !u!114 &537774929165306901
 MonoBehaviour:
   m_ObjectHideFlags: 0
