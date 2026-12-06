@@ -29,6 +29,9 @@
         },
         {
             "m_Id": "78eabd66dd264afea4f12f19bea14606"
+        },
+        {
+            "m_Id": "b1fffbe2bfd941c7baa6b0bec1c3ad45"
         }
     ],
     "m_Keywords": [],
@@ -137,6 +140,9 @@
         },
         {
             "m_Id": "fd6c737d0d844e7fa16d0a254a50d6e4"
+        },
+        {
+            "m_Id": "48e09ac22b0041ee8de70b02415d77e8"
         }
     ],
     "m_GroupDatas": [],
@@ -210,6 +216,20 @@
                     "m_Id": "8c6f62890ebe4049acd7da77bdc58126"
                 },
                 "m_SlotId": 1
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "48e09ac22b0041ee8de70b02415d77e8"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "fd6c737d0d844e7fa16d0a254a50d6e4"
+                },
+                "m_SlotId": 0
             }
         },
         {
@@ -1474,10 +1494,46 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "AlphaClipThreshold",
     "m_StageCapability": 2,
-    "m_Value": 0.5,
+    "m_Value": -1.0,
     "m_DefaultValue": 0.5,
     "m_Labels": [],
     "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
+    "m_ObjectId": "48e09ac22b0041ee8de70b02415d77e8",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "Property",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -0.000009179115295410156,
+            "y": 658.0,
+            "width": 217.99998474121095,
+            "height": 34.0
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "7483932eb2d74185bf02d961162ead8f"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": true,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_Property": {
+        "m_Id": "b1fffbe2bfd941c7baa6b0bec1c3ad45"
+    }
 }
 
 {
@@ -2054,6 +2110,22 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "7483932eb2d74185bf02d961162ead8f",
+    "m_Id": 0,
+    "m_DisplayName": "Shadow Clipping Threshold",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Out",
+    "m_StageCapability": 3,
+    "m_Value": 0.0,
+    "m_DefaultValue": 0.0,
+    "m_Labels": [],
+    "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.CategoryData",
     "m_ObjectId": "74b5a3f511554e539c531ea1732ca07b",
     "m_Name": "",
@@ -2084,6 +2156,9 @@
         },
         {
             "m_Id": "214ed808e2a7477a957d00d0d342eb95"
+        },
+        {
+            "m_Id": "b1fffbe2bfd941c7baa6b0bec1c3ad45"
         }
     ]
 }
@@ -2963,6 +3038,50 @@
     "m_ShaderOutputName": "Sampler",
     "m_StageCapability": 3,
     "m_BareResource": false
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty",
+    "m_ObjectId": "b1fffbe2bfd941c7baa6b0bec1c3ad45",
+    "m_Guid": {
+        "m_GuidSerialized": "1e9342dd-767f-42db-9ac0-2e21446baf8c"
+    },
+    "promotedFromAssetID": "",
+    "promotedFromCategoryName": "",
+    "promotedOrdering": -1,
+    "m_Name": "Shadow Clipping Threshold",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "Shadow Clipping Threshold",
+    "m_DefaultReferenceName": "_Shadow_Clipping_Threshold",
+    "m_OverrideReferenceName": "",
+    "m_GeneratePropertyBlock": true,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_Precision": 0,
+    "overrideHLSLDeclaration": false,
+    "hlslDeclarationOverride": 0,
+    "m_Hidden": false,
+    "m_PerRendererData": false,
+    "m_customAttributes": [],
+    "m_Value": 0.5,
+    "m_FloatType": 0,
+    "m_LiteralFloatMode": false,
+    "m_RangeValues": {
+        "x": 0.0,
+        "y": 1.0
+    },
+    "m_SliderType": 0,
+    "m_SliderPower": 3.0,
+    "m_EnumType": 0,
+    "m_CSharpEnumString": "",
+    "m_EnumNames": [
+        "Default"
+    ],
+    "m_EnumValues": [
+        0
+    ]
 }
 
 {
