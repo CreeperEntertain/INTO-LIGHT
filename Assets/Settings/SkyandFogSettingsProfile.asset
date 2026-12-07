@@ -3065,7 +3065,7 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.18
+    m_Value: 0.7
   contrast:
     m_OverrideState: 1
     m_Value: 20
@@ -3767,13 +3767,13 @@ MonoBehaviour:
     m_Value: 0
   compensation:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 0.5
   limitMin:
     m_OverrideState: 1
-    m_Value: 12.399497
+    m_Value: 0
   limitMax:
     m_OverrideState: 1
-    m_Value: 14.271358
+    m_Value: 6
   curveMap:
     m_OverrideState: 1
     m_Value:

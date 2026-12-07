@@ -14954,7 +14954,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_Intensity
-      value: 17250110
+      value: 3450.0222
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_SpotAngle
@@ -27994,7 +27994,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_Intensity
-      value: 17250110
+      value: 3450.0222
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_SpotAngle
