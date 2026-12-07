@@ -1296,19 +1296,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: NaN
+      value: 1.1428969e-21
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
-      value: -7.4434025e+23
+      value: 3.3967088e-29
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 5.7e-44
+      value: -9.748134e+28
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: -2.4050616e+17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2617,7 +2617,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 7.4e-43
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
@@ -6416,7 +6416,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 7.4e-43
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
@@ -10759,11 +10759,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: 4.614462e-34
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
-      value: 1.6927021e+22
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
@@ -12149,19 +12149,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
-      value: -0.00000025053816
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 1e-45
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12297,7 +12297,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 7.4e-43
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
@@ -13639,7 +13639,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: 3.9e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
@@ -13647,11 +13647,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 8.4e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15014,7 +15014,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: 3.9e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
@@ -15022,11 +15022,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 8.4e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7363145548601387533, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_LocalPosition.x
@@ -18060,19 +18060,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
-      value: -5.4936797e+11
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: 1.7e-44
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18733,15 +18733,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 9.2194e-41
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -24424,7 +24424,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: 3.9e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
@@ -24432,11 +24432,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 8.4e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25378,11 +25378,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 7.4e-43
+      value: NaN
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: 0
+      value: NaN
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26224,7 +26224,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: 3.9e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
@@ -26232,11 +26232,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 8.4e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26868,7 +26868,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 7.4e-43
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -28070,7 +28070,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: 3.9e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.x
@@ -28078,11 +28078,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 8.4e-44
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: NaN
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7363145548601387533, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_LocalPosition.x
@@ -28932,7 +28932,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.y
-      value: 7.4e-43
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_BoundingSphereOverride.z
