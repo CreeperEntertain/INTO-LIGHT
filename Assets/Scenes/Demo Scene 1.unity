@@ -14397,7 +14397,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_Range
-      value: 25.1
+      value: 17.28
       objectReference: {fileID: 0}
     - target: {fileID: 4235931930920442435, guid: 80573ef4d83711a40878c930624ab8af, type: 3}
       propertyPath: m_Intensity

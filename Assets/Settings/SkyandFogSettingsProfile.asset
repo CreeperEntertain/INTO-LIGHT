@@ -26,7 +26,7 @@ MonoBehaviour:
     m_OverrideState: 1
     m_Value: 0.85
   tint:
-    m_OverrideState: 1
+    m_OverrideState: 0
     m_Value: {r: 1, g: 1, b: 1, a: 1}
   dirtTexture:
     m_OverrideState: 1
@@ -621,7 +621,7 @@ MonoBehaviour:
     m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   tint:
     m_OverrideState: 1
-    m_Value: {r: 1, g: 1, b: 1, a: 1}
+    m_Value: {r: 1, g: 0.8580189, b: 0.7971698, a: 1}
   maxFogDistance:
     m_OverrideState: 1
     m_Value: 5000
@@ -648,7 +648,7 @@ MonoBehaviour:
     m_Value: 1
   albedo:
     m_OverrideState: 1
-    m_Value: {r: 1, g: 1, b: 1, a: 1}
+    m_Value: {r: 0.957, g: 0.96847034, b: 1, a: 1}
   globalLightProbeDimmer:
     m_OverrideState: 1
     m_Value: 1
@@ -884,7 +884,7 @@ MonoBehaviour:
   blue:
     m_OverrideState: 1
     m_Value:
-      <length>k__BackingField: 2
+      <length>k__BackingField: 3
       m_Loop: 0
       m_ZeroValue: 0
       m_Range: 1
@@ -894,8 +894,17 @@ MonoBehaviour:
         - serializedVersion: 3
           time: 0
           value: 0
-          inSlope: 1
-          outSlope: 1
+          inSlope: 0.5431651
+          outSlope: 0.5431651
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.05586592
+          value: 0.059171617
+          inSlope: 0.98855984
+          outSlope: 0.98855984
           tangentMode: 0
           weightedMode: 0
           inWeight: 0
@@ -964,7 +973,7 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-  m_SelectedCurve: 0
+  m_SelectedCurve: 3
 --- !u!114 &-3017938623536697560
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -2183,6 +2192,7 @@ MonoBehaviour:
   m_Name: SkyandFogSettingsProfile
   m_EditorClassIdentifier: 
   components:
+  - {fileID: 7910429977079929757}
   - {fileID: 2002681190737084754}
   - {fileID: 5128296099538810230}
   - {fileID: 4178687652632226291}
@@ -2199,8 +2209,8 @@ MonoBehaviour:
   - {fileID: -1596916367393781693}
   - {fileID: 1667840117883621742}
   - {fileID: 6695657237006188257}
-  - {fileID: 3953840712931593726}
   - {fileID: -3063460911583314681}
+  - {fileID: 3953840712931593726}
   - {fileID: -2166122593523971797}
   - {fileID: 424173352180846176}
   - {fileID: 5237270896679698992}
@@ -2211,7 +2221,6 @@ MonoBehaviour:
   - {fileID: 8287401137632160954}
   - {fileID: 5407437005950892575}
   - {fileID: -4147297439126167905}
-  - {fileID: 7910429977079929757}
   - {fileID: 2406055860929303664}
   - {fileID: 6251882496766255922}
   - {fileID: 2930749546055790529}
@@ -2842,10 +2851,10 @@ MonoBehaviour:
   active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {x: 0.8786043, y: 0.926213, z: 1, w: 0.078740075}
+    m_Value: {x: 0.8709085, y: 0.94103163, z: 1, w: 0.03937}
   midtones:
-    m_OverrideState: 0
-    m_Value: {x: 0.86780596, y: 1, z: 0.9065886, w: 0}
+    m_OverrideState: 1
+    m_Value: {x: 0.9728219, y: 0.9824883, z: 1, w: 0.039370082}
   highlights:
     m_OverrideState: 1
     m_Value: {x: 1, y: 0.92335755, z: 0.86896944, w: 0.09842522}
@@ -3401,7 +3410,7 @@ MonoBehaviour:
     m_OverrideState: 1
     m_Value: {x: 1, y: 1, z: 1, w: 0}
   gamma:
-    m_OverrideState: 1
+    m_OverrideState: 0
     m_Value: {x: 1, y: 1, z: 1, w: -0.039369933}
   gain:
     m_OverrideState: 1
@@ -4028,16 +4037,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0775cbb206825d541bf6c0297ee524ca, type: 3}
   m_Name: SplitToning
   m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.SplitToning
-  active: 0
+  active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    m_Value: {r: 0.5528471, g: 0.5898257, b: 0.6901961, a: 1}
   highlights:
     m_OverrideState: 1
-    m_Value: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    m_Value: {r: 0.5377358, g: 0.519777, b: 0.4438857, a: 1}
   balance:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 21
 --- !u!114 &8113878112733402688
 MonoBehaviour:
   m_ObjectHideFlags: 3
