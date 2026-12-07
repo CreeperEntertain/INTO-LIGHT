@@ -539,6 +539,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -175.372
       objectReference: {fileID: 0}
+    - target: {fileID: 2652837439860676177, guid: ddeb94fa66e3fa6419e6620eafd1b4cd, type: 3}
+      propertyPath: m_Intensity
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 5912702589132163729, guid: ddeb94fa66e3fa6419e6620eafd1b4cd, type: 3}
       propertyPath: m_Name
       value: Sun
