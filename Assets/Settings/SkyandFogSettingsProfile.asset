@@ -222,7 +222,7 @@ MonoBehaviour:
     m_Value: 20000
   groundTint:
     m_OverrideState: 1
-    m_Value: {r: 0.13013649, g: 0.11077544, b: 0.095307484, a: 1}
+    m_Value: {r: 0, g: 0, b: 0, a: 1}
   groundColorTexture:
     m_OverrideState: 1
     m_Value: {fileID: 0}
@@ -246,7 +246,7 @@ MonoBehaviour:
     m_Value: {x: 0, y: 0, z: 0}
   colorSaturation:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0.5
   alphaSaturation:
     m_OverrideState: 1
     m_Value: 1
@@ -3068,7 +3068,7 @@ MonoBehaviour:
     m_Value: 0.7
   contrast:
     m_OverrideState: 1
-    m_Value: 30
+    m_Value: 10
   colorFilter:
     m_OverrideState: 1
     m_Value: {r: 0.99, g: 0.99022, b: 1, a: 1}
@@ -3773,7 +3773,7 @@ MonoBehaviour:
     m_Value: 0
   limitMax:
     m_OverrideState: 1
-    m_Value: 2
+    m_Value: 3.3
   curveMap:
     m_OverrideState: 1
     m_Value:
