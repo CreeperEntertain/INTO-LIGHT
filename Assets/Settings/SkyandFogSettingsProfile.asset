@@ -2842,13 +2842,13 @@ MonoBehaviour:
   active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {x: 0.8786043, y: 0.926213, z: 1, w: 0.078740075}
+    m_Value: {x: 0.88, y: 0.928, z: 1, w: 0.078740075}
   midtones:
     m_OverrideState: 0
-    m_Value: {x: 0.86780596, y: 1, z: 0.9065886, w: 0}
+    m_Value: {x: 0.87, y: 1, z: 0.909, w: 0}
   highlights:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 0.92335755, z: 0.86896944, w: 0.09842522}
+    m_Value: {x: 1, y: 0.9241667, z: 0.87, w: 0.09842522}
   shadowsStart:
     m_OverrideState: 1
     m_Value: 0
